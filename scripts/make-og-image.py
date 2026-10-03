@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Generate /public/og-default.png — a 1200×630 social-share image.
+
+Uses only Python stdlib (struct, zlib) to emit a PNG file with a solid
+forest-deep background, a translucent watermark circle, and ASCII text
+rendered via 8×8 bitmap glyphs (works without any font dependency).
+"""
+import struct
+import zlib
+from pathlib import Path
+
+W, H = 1200, 630
+# Forest-deep (#1b4332), amber (#b45309), sand (#fcfbf7)
+BG = (27, 67, 50)
+ACCENT = (180, 83, 9)
+PAPER = (252, 251, 247)
+SAND = (246, 241, 231)
+
+OUT = Path(__file__).resolve().parent.parent / "public" / "og-default.png"
+
+
+# ---------- Minimal 8x8 bitmap font (ASCII 32..127) -----------------------------
+# Each glyph is 8 bytes (rows), each row a byte where each bit is a pixel.
+# Subset covers A-Z, 0-9, punctuation used in the school name and motto.
+
+GLYPHS = {
+    ' ': [0]*8,
+    '.': [0,0,0,0,0,0,0x18,0x18],
+    ':': [0,0x18,0x18,0,0,0x18,0x18,0],
+    '-': [0,0,0,0x7e,0,0,0,0],
+    '/': [0x08,0x08,0x10,0x10,0x20,0x20,0x40,0x40],
+    ',': [0,0,0,0,0,0x18,0x18,0x10],
+    "'": [0x18,0x18,0x08,0,0,0,0,0],
+    '|': [0x18,0x18,0x18,0x18,0x18,0x18,0,0],
+    'N': [0x42,0x62,0x52,0x4a,0x46,0x42,0x42,0x7e],
+    'A': [0x18,0x24,0x42,0x42,0x7e,0x42,0x42,0x42],
+    'T': [0x7c,0x10,0x10,0x10,0x10,0x10,0x10,0x10],
+    'I': [0x3c,0x08,0x08,0x08,0x08,0x08,0x08,0x3c],
+    'O': [0x3c,0x42,0x42,0x42,0x42,0x42,0x42,0x3c],
+    'H': [0x42,0x42,0x42,0x7e,0x42,0x42,0x42,0x42],
+    'S': [0x3c,0x42,0x40,0x3c,0x02,0x02,0x42,0x3c],
+    'C': [0x3c,0x42,0x40,0x40,0x40,0x40,0x42,0x3c],
+    'U': [0x42,0x42,0x42,0x42,0x42,0x42,0x42,0x3c],
+    'L': [0x40,0x40,0x40,0x40,0x40,0x40,0x40,0x7e],
+    'E': [0x7e,0x40,0x40,0x7c,0x40,0x40,0x40,0x7e],
+    'G': [0x3c,0x42,0x40,0x4e,0x42,0x42,0x42,0x3c],
+    'B': [0x7c,0x42,0x42,0x7c,0x42,0x42,0x42,0x7c],
+    'D': [0x7c,0x42,0x42,0x42,0x42,0x42,0x42,0x7c],
+    'R': [0x7c,0x42,0x42,0x7c,0x48,0x44,0x42,0x42],
+    'Y': [0x42,0x42,0x42,0x24,0x18,0x08,0x08,0x08],
+    'M': [0x42,0x66,0x5a,0x5a,0x42,0x42,0x42,0x42],
+    'P': [0x7c,0x42,0x42,0x7c,0x40,0x40,0x40,0x40],
+    'F': [0x7e,0x40,0x40,0x7c,0x40,0x40,0x40,0x40],
+    'W': [0x42,0x42,0x42,0x42,0x5a,0x5a,0x66,0x42],
+    'K': [0x42,0x44,0x48,0x70,0x48,0x44,0x42,0x42],
+    'V': [0x42,0x42,0x42,0x42,0x42,0x24,0x24,0x18],
+    'J': [0x3c,0x08,0x08,0x08,0x08,0x08,0x48,0x30],
+    'X': [0x42,0x42,0x24,0x18,0x18,0x24,0x42,0x42],
+    'Z': [0x7e,0x02,0x04,0x08,0x10,0x20,0x40,0x7e],
+    'Q': [0x3c,0x42,0x42,0x42,0x42,0x4a,0x44,0x3a],
+    '0': [0x3c,0x42,0x42,0x42,0x42,0x42,0x42,0x3c],
+    '1': [0x08,0x18,0x28,0x08,0x08,0x08,0x08,0x3c],
+    '2': [0x3c,0x42,0x02,0x0c,0x10,0x20,0x40,0x7e],
+    '3': [0x7e,0x04,0x08,0x1c,0x02,0x02,0x42,0x3c],
+    '4': [0x04,0x20,0x50,0x48,0x44,0x7e,0x04,0x04],
+    '5': [0x7e,0x40,0x7c,0x02,0x02,0x02,0x42,0x3c],
+    '6': [0x3c,0x42,0x40,0x7c,0x42,0x42,0x42,0x3c],
+    '7': [0x7e,0x02,0x04,0x08,0x10,0x10,0x10,0x10],
+    '8': [0x3c,0x42,0x42,0x3c,0x42,0x42,0x42,0x3c],
+    '9': [0x3c,0x42,0x42,0x3e,0x02,0x02,0x42,0x3c],
+    '(': [0x08,0x10,0x20,0x20,0x20,0x20,0x10,0x08],
+    ')': [0x10,0x08,0x04,0x04,0x04,0x04,0x08,0x10],
+    'D': [0x7c,0x42,0x42,0x42,0x42,0x42,0x42,0x7c],
+}
+
+
+def draw_text(pixels, x0, y0, text, color, scale=4):
+    """Render text onto the pixels list using the bitmap font."""
+    for ch in text.upper():
+        glyph = GLYPHS.get(ch, GLYPHS[' '])
+        for ry, row in enumerate(glyph):
+            for rx in range(8):
+                if row & (1 << (7 - rx)):
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            x = x0 + rx * scale + dx
+                            y = y0 + ry * scale + dy
+                            if 0 <= x < W and 0 <= y < H:
+                                pixels[(y, x)] = color
+
+
+def main():
+    # Pixels dict for sparse updates (much smaller than W*H list for a mostly-uniform bg)
+    pixels = {}
+
+    # Solid background
+    bg_pixels = {(x, y): BG for x in range(W) for y in range(H)}
+    pixels.update(bg_pixels)
+
+    # Decorative top + bottom amber hairlines
+    for x in range(W):
+        for y in range(0, 6):
+            pixels[(x, y)] = ACCENT
+        for y in range(H - 6, H):
+            pixels[(x, y)] = ACCENT
+
+    # Left rule (amber)
+    for y in range(0, H):
+        for x in range(40, 44):
+            pixels[(x, y)] = ACCENT
+
+    # Watermark monogram circle (decorative) — large ring on the right
+    cx, cy, R = 980, 315, 220
+    for y in range(cy - R - 1, cy + R + 2):
+        for x in range(cx - R - 1, cx + R + 2):
+            d2 = (x - cx) ** 2 + (y - cy) ** 2
+            # Outer thin ring
+            if (R - 4) ** 2 <= d2 <= R ** 2:
+                pixels[(x, y)] = ACCENT
+            # Inner faint ring
+            if (R - 80) ** 2 <= d2 < (R - 76) ** 2:
+                pixels[(x, y)] = PAPER
+
+    # "ESTD. 2021" badge top-left
+    draw_text(pixels, 90, 80, "ESTD 2021", PAPER, scale=2)
+
+    # Main title — "NATIONAL HIGH SCHOOL"
+    title = "NATIONAL HIGH SCHOOL"
+    # center horizontally
+    char_w_8 = 64  # 8px * 4 + 8px gap
+    text_w = len(title) * char_w_8
+    title_x = (W - text_w) // 2 - 200
+    draw_text(pixels, max(title_x, 90), 220, title, PAPER, scale=4)
+
+    # Hindi title
+    # Use a few ASCII letters as placeholder since custom Devanagari is too large
+    # Just add "BAGODAR" subtitle
+    draw_text(pixels, 90, 280, "BAGODAR  GIRIDIH  JHARKHAND", SAND, scale=2)
+
+    # Motto
+    draw_text(pixels, 90, 360, 'LEAD US FROM DARKNESS TO LIGHT', PAPER, scale=2)
+
+    # Tags row
+    draw_text(pixels, 90, 440, "NURSERY TO CLASS 10  |  ENGLISH MEDIUM  |  CBSE / JAC", SAND, scale=2)
+
+    # URL at bottom
+    draw_text(pixels, 90, 540, "NHSBAGODAR.IN", ACCENT, scale=2)
+
+    # ---------- Encode PNG -------------------------------------------------
+    # 8-bit RGB (no alpha for max compatibility), row filter type 0.
+    raw = bytearray()
+    for y in range(H):
+        raw.append(0)  # filter byte
+        row = bytearray()
+        for x in range(W):
+            r, g, b = pixels.get((x, y), BG)
+            row.extend((r, g, b))
+        raw.extend(row)
+
+    def png_chunk(tag, data):
+        return (
+            struct.pack(">I", len(data)) +
+            tag + data +
+            struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)  # 8-bit, RGB, no interlace
+    idat = zlib.compress(bytes(raw), 9)
+    png = (
+        b"\x89PNG\r\n\x1a\n" +
+        png_chunk(b"IHDR", ihdr) +
+        png_chunk(b"IDAT", idat) +
+        png_chunk(b"IEND", b"")
+    )
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_bytes(png)
+    print(f"wrote {OUT} ({len(png) // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()

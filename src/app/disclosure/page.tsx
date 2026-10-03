@@ -1,11 +1,18 @@
 import { listDisclosures } from '@/lib/db';
 import { SCHOOL } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import {
+  buildMetadata,
+  breadcrumbSchema,
+  governmentServiceSchema,
+  LAST_UPDATED,
+} from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Mandatory Public Disclosure',
-  description:
-    'Mandatory public disclosure documents for National High School, Bagodar — society registration, NOC, fire safety, building safety, sanitation, fee structure, academic calendar.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'disclosure',
+  lastUpdated: LAST_UPDATED.disclosure,
+});
 
 const CATEGORY_GROUPS: { id: string; title: string; intro: string }[] = [
   { id: 'general', title: 'General Information', intro: 'Name, address, principal, contact, and affiliated board.' },
@@ -26,9 +33,25 @@ function fmtDate(iso: string): string {
 
 export default async function DisclosurePage() {
   const disclosures = await listDisclosures();
+  const disclosureJsonLd = governmentServiceSchema({
+    name: `${SCHOOL.name} — Mandatory Public Disclosure`,
+    description:
+      'Mandatory public disclosure documents for National High School, Bagodar — society registration, NOC, fire safety, building safety, sanitation, fee structure, academic calendar.',
+    url: '/disclosure',
+  });
 
   return (
     <>
+      <StructuredData id="ld-disclosure" schema={disclosureJsonLd} />
+      <StructuredData
+        id="ld-disclosure-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Disclosure', href: '/disclosure' },
+        ])}
+      />
+
+  return (
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

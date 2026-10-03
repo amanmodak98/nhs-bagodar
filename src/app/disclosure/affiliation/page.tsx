@@ -1,10 +1,12 @@
 import { SCHOOL } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Affiliation status',
-  description:
-    'Affiliation status of National High School, Bagodar — JAC-affiliated since 2021, CBSE-pattern curriculum, SARAS application status.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'disclosure-affiliation',
+  lastUpdated: LAST_UPDATED.disclosureAffiliation,
+});
 
 export default function AffiliationPage() {
   return (

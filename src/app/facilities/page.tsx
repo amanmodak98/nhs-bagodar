@@ -1,14 +1,20 @@
 import { FacilitiesList } from '@/components/site/FacilitiesList';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Facilities',
-  description:
-    'Facilities on one campus at National High School, Bagodar — classrooms, computer lab, hostel, buses, library, and sports ground.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'facilities',
+  lastUpdated: LAST_UPDATED.facilities,
+});
 
 export default function FacilitiesPage() {
   return (
     <>
+      <StructuredData
+        id="ld-facilities-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Facilities', href: '/facilities' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

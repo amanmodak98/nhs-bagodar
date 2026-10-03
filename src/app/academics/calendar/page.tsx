@@ -1,11 +1,13 @@
 import { CALENDAR, SCHOOL } from '@/lib/content';
 import { Reveal } from '@/components/site/Reveal';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, eventSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Academic Calendar 2026–27',
-  description:
-    'Academic calendar for National High School, Bagodar — term dates, examination windows, holidays, and result day.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'academics-calendar',
+  lastUpdated: LAST_UPDATED.academicsCalendar,
+});
 
 function fmtDate(s: string) {
   try {
@@ -18,6 +20,21 @@ function fmtDate(s: string) {
 export default function CalendarPage() {
   return (
     <>
+      <StructuredData
+        id="ld-calendar-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Academics', href: '/academics' },
+          { name: 'Calendar', href: '/academics/calendar' },
+        ])}
+      />
+      <StructuredData
+        id="ld-calendar-events"
+        schema={itemListSchema(
+          CALENDAR.majorHolidays.map((h) => ({ name: h.name })),
+          'ItemList',
+        )}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

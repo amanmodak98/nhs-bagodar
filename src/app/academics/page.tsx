@@ -1,14 +1,46 @@
 import { SCHOOL, PROGRAMS } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import {
+  buildMetadata,
+  breadcrumbSchema,
+  courseSchema,
+  itemListSchema,
+  LAST_UPDATED,
+} from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Academics',
-  description:
-    'Academic programme at National High School — Nursery to Class 10, English medium, CBSE / JAC pattern. Phonics-first foundational stage, concept-led primary and middle school, board-oriented Classes 9–10.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'academics',
+  lastUpdated: LAST_UPDATED.academics,
+});
 
 export default function AcademicsPage() {
+  const courseJsonLd = courseSchema({
+    name: `${SCHOOL.name} — four-stage academic programme (Nursery to Class 10)`,
+    description:
+      'Academic programme at National High School — four stages: Foundational (Nursery to UKG), Primary (Class 1–5), Middle (Class 6–8), Secondary (Class 9–10). English medium, CBSE pattern, JAC examining body.',
+    educationalLevel: 'Pre-primary through Secondary',
+    inLanguage: 'en',
+  });
+
   return (
     <>
+      <StructuredData id="ld-academics" schema={courseJsonLd} />
+      <StructuredData
+        id="ld-academics-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Academics', href: '/academics' },
+        ])}
+      />
+      <StructuredData
+        id="ld-academics-stages"
+        schema={itemListSchema(
+          PROGRAMS.map((p) => ({ name: p.stage, description: p.description })),
+          'ItemList',
+        )}
+      />
+
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

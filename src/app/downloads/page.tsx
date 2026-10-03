@@ -1,10 +1,12 @@
 import { DownloadsClient } from '@/components/site/DownloadsClient';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Downloads — Notices, syllabus & book list',
-  description:
-    'Downloadable documents from National High School, Bagodar — admission forms, fee structure, syllabus, academic calendar, book list, transport forms, hostel application.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'downloads',
+  lastUpdated: LAST_UPDATED.downloads,
+});
 
 const CATEGORIES = [
   { id: 'admissions', label: 'Admissions', labelHi: 'प्रवेश' },

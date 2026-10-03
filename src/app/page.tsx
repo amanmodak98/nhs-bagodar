@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { SCHOOL, PROGRAMS, COMMITMENTS, TIMELINE, SCHOLARSHIPS, TESTIMONIALS, BUS_ROUTES, PUBLIC_NOTICES_SAMPLE } from '@/lib/content';
 import { HERO_IMAGES, imgUrl, getImagesForSection } from '@/lib/images';
 import { listActiveNotices } from '@/lib/db';
-import { NoticeTicker } from '@/components/site/NoticeTicker';
+import { NoticeList } from '@/components/site/NoticeTicker';
 import { Photo } from '@/components/ui/Photo';
 import { Logo } from '@/components/ui/Logo';
 import { BilingualLabel } from '@/components/ui/BilingualLabel';
@@ -14,6 +14,20 @@ import { TestimonialCarousel } from '@/components/site/TestimonialCarousel';
 import { Reveal } from '@/components/site/Reveal';
 import { FacultySpotlight } from '@/components/site/FacultySpotlight';
 import { PrincipalSpotlight } from '@/components/site/PrincipalSpotlight';
+import { StructuredData } from '@/lib/structured-data';
+import {
+  buildMetadata,
+  breadcrumbSchema,
+  itemListSchema,
+  LAST_UPDATED,
+  SITE_URL,
+} from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
+
+export const metadata = buildMetadata({
+  pageKey: 'home',
+  lastUpdated: LAST_UPDATED.home,
+});
 
 export default async function HomePage() {
   const notices = await listActiveNotices();
@@ -22,11 +36,27 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* JSON-LD: ItemList of school commitments + BreadcrumbList */}
+      <StructuredData
+        id="ld-home-commitments"
+        schema={itemListSchema(
+          COMMITMENTS.map((c) => ({
+            name: `${c.label}: ${c.value}`,
+            description: c.detail,
+          })),
+          'ItemList',
+        )}
+      />
+      <StructuredData
+        id="ld-home-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }])}
+      />
+
       {/* ============================== HERO ============================== */}
       <section className="bg-paper border-b border-rule relative overflow-hidden">
         {/* Decorative watermark logo */}
         <div className="absolute -top-12 -right-12 lg:right-8 lg:top-8 w-[340px] h-[340px] lg:w-[480px] lg:h-[480px] opacity-[0.06] pointer-events-none" aria-hidden>
-          <Image src="/logo-full.png" alt="" width={480} height={480} priority />
+          <Image src="/logo-full.png" alt="" width={480} height={480} />
         </div>
         {/* Laurel flanks */}
         <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden xl:block pointer-events-none text-forest-800/40" aria-hidden>
@@ -286,17 +316,32 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-12 gap-3 md:gap-4">
             <div className="col-span-12 md:col-span-7">
-              <Photo src={imgUrl(lifeAtNhs[0])} alt="Wide photograph of the Independence Day rally at N.H.S. Bagodar" ratio="3/2" priority />
+              <Photo
+                src={imgUrl(lifeAtNhs[0])}
+                alt="Wide photograph of school students at a campus event, captured during an Independence Day rally"
+                ratio="3/2"
+                priority
+              />
             </div>
             <div className="col-span-12 md:col-span-5 grid grid-cols-2 gap-3 md:gap-4">
               {lifeAtNhs.slice(1, 5).map((stem, i) => (
-                <Photo key={stem} src={imgUrl(stem)} alt={`Photograph from the school grounds — frame ${i + 2}`} ratio="square" />
+                <Photo
+                  key={stem}
+                  src={imgUrl(stem)}
+                  alt={`School life photograph ${i + 2}: campus scene from the National High School grounds`}
+                  ratio="square"
+                />
               ))}
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-            {lifeAtNhs.slice(4, 8).map((stem) => (
-              <Photo key={stem} src={imgUrl(stem)} alt="Photograph from the school grounds" ratio="4/5" />
+            {lifeAtNhs.slice(4, 8).map((stem, i) => (
+              <Photo
+                key={stem}
+                src={imgUrl(stem)}
+                alt={`School life photograph ${i + 5}: scene from the National High School grounds`}
+                ratio="4/5"
+              />
             ))}
           </div>
         </div>
@@ -367,7 +412,7 @@ export default async function HomePage() {
       </section>
 
       {/* ============================== NOTICE BOARD ============================== */}
-      <NoticeTicker items={notices} />
+      <NoticeList items={notices} />
 
       {/* ============================== ANNUAL FUNCTION ============================== */}
       <section className="border-b border-rule">

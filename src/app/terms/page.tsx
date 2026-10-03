@@ -1,4 +1,11 @@
-export const metadata = { title: 'Terms of use' };
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
+
+export const metadata = buildMetadata({
+  pageKey: 'terms',
+  lastUpdated: LAST_UPDATED.terms,
+});
 
 export default function TermsPage() {
   return (

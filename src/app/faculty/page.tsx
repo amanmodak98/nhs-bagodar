@@ -1,14 +1,20 @@
 import { FacultyDirectory } from '@/components/site/FacultyDirectory';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, personSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Faculty directory',
-  description:
-    'Faculty directory at National High School, Bagodar — Principal, Vice Principal, Senior Teachers, PRT, TGT, PGT, Computer Instructor, Hostel Warden.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'faculty',
+  lastUpdated: LAST_UPDATED.faculty,
+});
 
 export default function FacultyPage() {
   return (
     <>
+      <StructuredData
+        id="ld-faculty-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Faculty', href: '/faculty' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

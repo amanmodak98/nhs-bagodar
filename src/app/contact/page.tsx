@@ -1,10 +1,12 @@
 import { SCHOOL } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, localBusinessSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Contact & visit',
-  description:
-    'Contact and visit information for National High School, Bagodar, Giridih, Jharkhand. Phone, email, and how to reach the campus.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'contact',
+  lastUpdated: LAST_UPDATED.contact,
+});
 
 export default function ContactPage() {
   const mapEmbed =
@@ -12,8 +14,16 @@ export default function ContactPage() {
     // default: embedded map search for "Bagodar Giridih Jharkhand"
     'https://www.google.com/maps?q=Bagodar+Giridih+Jharkhand&output=embed';
 
+  // LocalBusiness schema with full postal address, geo, opening hours, area served.
+  const contactJsonLd = localBusinessSchema();
+
   return (
     <>
+      <StructuredData id="ld-contact" schema={contactJsonLd} />
+      <StructuredData
+        id="ld-contact-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

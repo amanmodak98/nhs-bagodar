@@ -1,8 +1,11 @@
-export const metadata = {
-  title: 'Syllabus by class',
-  description:
-    'NCERT and JAC syllabus reference for National High School, Bagodar — classes 1 through 10 with subject-wise topic list.',
-};
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, courseSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
+
+export const metadata = buildMetadata({
+  pageKey: 'academics-syllabus',
+  lastUpdated: LAST_UPDATED.academicsSyllabus,
+});
 
 const SYLLABUS = [
   {

@@ -1,6 +1,12 @@
 import { SCHOOL } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = { title: 'Privacy policy' };
+export const metadata = buildMetadata({
+  pageKey: 'privacy',
+  lastUpdated: LAST_UPDATED.privacy,
+});
 
 export default function PrivacyPage() {
   return (

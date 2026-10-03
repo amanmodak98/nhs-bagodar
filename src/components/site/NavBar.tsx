@@ -79,6 +79,8 @@ export function NavBar() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const drawerToggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setOpenMenu(null);
@@ -91,6 +93,54 @@ export function NavBar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /* Mobile drawer — focus management, scroll lock, Escape to close. */
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+    document.body.style.overflow = 'hidden';
+
+    const drawerEl = drawerRef.current;
+    requestAnimationFrame(() => {
+      const firstFocusable = drawerEl?.querySelector<HTMLElement>(
+        'a, button, [tabindex]:not([tabindex="-1"])',
+      );
+      firstFocusable?.focus();
+    });
+
+    function onKey(ev: KeyboardEvent) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        setOpen(false);
+        drawerToggleRef.current?.focus();
+      }
+      if (ev.key !== 'Tab' || !drawerEl) return;
+      const focusables = drawerEl.querySelectorAll<HTMLElement>(
+        'a, button, [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (ev.shiftKey && document.activeElement === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+    };
+  }, [open]);
 
   function openSubmenu(label: string) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -235,10 +285,12 @@ export function NavBar() {
 
         {/* Mobile toggle */}
         <button
+          ref={drawerToggleRef}
           type="button"
           className="lg:hidden flex items-center justify-center w-11 h-11 -mr-2 text-ink hover:text-forest-800"
-          aria-label="Open menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
+          aria-controls="nav-drawer"
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -258,7 +310,12 @@ export function NavBar() {
       {/* Mobile drawer — solid, opacity locked */}
       {open && (
         <div
-          className="lg:hidden border-t border-rule max-h-[80vh] overflow-y-auto"
+          ref={drawerRef}
+          id="nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Main navigation"
+          className="lg:hidden border-t border-rule max-h-[80vh] overflow-y-auto overscroll-contain safe-bottom"
           style={{ opacity: 1, backgroundColor: '#fcfbf7', borderTopColor: '#e2e0d4' }}
         >
           <ul className="px-6 py-3 space-y-0.5">

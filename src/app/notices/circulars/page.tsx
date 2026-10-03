@@ -1,10 +1,12 @@
 import { listAllNotices } from '@/lib/db';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Circulars',
-  description:
-    'Circulars and official communications from National High School, Bagodar — fees, transport, examinations, calendar.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'notices-circulars',
+  lastUpdated: LAST_UPDATED.noticesCirculars,
+});
 
 const CIRCULAR_CATEGORIES = ['circular', 'academic', 'general'];
 
@@ -14,6 +16,24 @@ export default async function CircularsPage() {
 
   return (
     <>
+      <StructuredData
+        id="ld-circulars-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Notices', href: '/notices' },
+          { name: 'Circulars', href: '/notices/circulars' },
+        ])}
+      />
+      <StructuredData
+        id="ld-circulars"
+        schema={itemListSchema(
+          circulars.map((n) => ({
+            name: n.title,
+            url: `/notices/circulars#n-${n.id}`,
+          })),
+          'ItemList',
+        )}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

@@ -1,11 +1,13 @@
 import { Photo } from '@/components/ui/Photo';
 import { imgUrl } from '@/lib/images';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Virtual tour',
-  description:
-    'A walk through National High School, Bagodar — assembly ground, classrooms, hostel, library, computer lab.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'gallery-virtual-tour',
+  lastUpdated: LAST_UPDATED.galleryVirtualTour,
+});
 
 const ROOMS = [
   { id: 'assembly', name: 'Assembly Ground', nameHi: 'सभा मैदान', caption: 'Morning assembly, parade practice, Independence Day and Republic Day ceremonies. Open ground with flagpole at the centre.' },
@@ -32,6 +34,21 @@ const IMAGES = [
 export default function VirtualTourPage() {
   return (
     <>
+      <StructuredData
+        id="ld-virtualtour-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Gallery', href: '/gallery' },
+          { name: 'Virtual tour', href: '/gallery/virtual-tour' },
+        ])}
+      />
+      <StructuredData
+        id="ld-virtualtour-rooms"
+        schema={itemListSchema(
+          ROOMS.map((r) => ({ name: r.name, description: r.caption })),
+          'ItemList',
+        )}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

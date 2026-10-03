@@ -1,15 +1,53 @@
 import { SCHOOL, SCHOLARSHIPS } from '@/lib/content';
 import { AdmissionForm } from '@/components/site/AdmissionForm';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, howToSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Apply for admission',
-  description:
-    'Apply for admission to National High School, Bagodar — Nursery to Class 10, English medium, CBSE / JAC pattern. Free for orphan children. No application fee this month.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'admissions',
+  lastUpdated: LAST_UPDATED.admissions,
+});
 
 export default function AdmissionsPage() {
+  const howToJsonLd = howToSchema(
+    'How to apply for admission to National High School, Bagodar (2026–27)',
+    'Step-by-step admission procedure for Nursery to Class 10 at National High School, Bagodar. Free for orphan children. No application fee this month.',
+    [
+      {
+        name: 'Walk in to the school office',
+        text: 'Visit the school office any weekday between 09:00 and 15:00. Office hours: Mon–Sat, 08:00–16:30 IST.',
+      },
+      {
+        name: 'Bring two photographs of the child',
+        text: 'Carry two recent passport-size photographs of the child.',
+      },
+      {
+        name: 'Carry Aadhaar card of either parent',
+        text: 'Bring the Aadhaar card of the mother or father (or both). This is used only for record keeping.',
+      },
+      {
+        name: 'Carry the birth certificate',
+        text: 'Bring the original birth certificate of the child plus one self-attested photocopy.',
+      },
+      {
+        name: 'Fill the inquiry form',
+        text: 'Fill the admissions inquiry form on this page or at the school office. The office will call back within two working days.',
+      },
+      {
+        name: 'Confirm admission',
+        text: 'Visit the office once more to confirm admission, complete fee payment, and collect the school calendar and bus timetable (if applicable).',
+      },
+    ],
+  );
+
   return (
     <>
+      <StructuredData id="ld-admissions-howto" schema={howToJsonLd} />
+      <StructuredData
+        id="ld-admissions-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Admissions', href: '/admissions' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

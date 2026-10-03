@@ -1,15 +1,22 @@
 import { GalleryClient } from '@/components/site/GalleryClient';
 import { Logo } from '@/components/ui/Logo';
 import { SCHOOL } from '@/lib/content';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, imageGallerySchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Photo album — Life at N.H.S.',
-  description: `Photographs from ${SCHOOL.name}, Bagodar. Filter by event, search by keyword, click any frame to enlarge.`,
-};
+export const metadata = buildMetadata({
+  pageKey: 'gallery',
+  lastUpdated: LAST_UPDATED.gallery,
+});
 
 export default function GalleryPage() {
   return (
     <>
+      <StructuredData
+        id="ld-gallery-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Gallery', href: '/gallery' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-8">
           <div className="flex items-start gap-5 flex-wrap md:flex-nowrap">

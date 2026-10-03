@@ -1,7 +1,11 @@
-export const metadata = {
-  title: 'Alumni · पूर्व छात्र',
-  description: 'Alumni network of National High School, Bagodar — founded 2021, the first graduating batch will be Class 10 of 2026–27.',
-};
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
+
+export const metadata = buildMetadata({
+  pageKey: 'alumni',
+  lastUpdated: LAST_UPDATED.alumni,
+});
 
 export default function AlumniPage() {
   return (

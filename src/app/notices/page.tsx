@@ -1,10 +1,12 @@
 import { listAllNotices } from '@/lib/db';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Notices & circulars',
-  description:
-    'Notices and circulars from National High School, Bagodar — admissions, holidays, examinations, events, transport updates.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'notices',
+  lastUpdated: LAST_UPDATED.notices,
+});
 
 const CATEGORY_LABEL: Record<string, string> = {
   admissions: 'Admissions',
@@ -43,8 +45,24 @@ export default async function NoticesPage() {
   }
   const categories = [...grouped.keys()].sort((a, b) => (CATEGORY_ORDER[a] || 9) - (CATEGORY_ORDER[b] || 9));
 
+  // JSON-LD: ItemList of NewsArticle (one per active notice) + BreadcrumbList.
+  const activeNotices = notices.filter((n) => n.isActive);
+  const noticeJsonLd = itemListSchema(
+    activeNotices.map((n) => ({
+      name: n.title,
+      url: `/notices#n-${n.id}`,
+      description: typeof n.body === 'string' ? n.body.slice(0, 220) : undefined,
+    })),
+    'ItemList',
+  );
+
   return (
     <>
+      <StructuredData id="ld-notices" schema={noticeJsonLd} />
+      <StructuredData
+        id="ld-notices-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Notices', href: '/notices' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

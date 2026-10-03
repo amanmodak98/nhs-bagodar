@@ -1,16 +1,33 @@
-import { BUS_ROUTES } from '@/lib/content';
+import { BUS_ROUTES, SCHOOL } from '@/lib/content';
 import { Photo } from '@/components/ui/Photo';
 import { imgUrl } from '@/lib/images';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, serviceSchema, itemListSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Transport & bus routes',
-  description:
-    'School bus network of National High School, Bagodar — four routes: Bagodar local, Aura-Dama-Giridih, Dumri sector, Bishungarh. Pickup and drop timings issued term-wise.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'facilities-transport',
+  lastUpdated: LAST_UPDATED.facilitiesTransport,
+});
 
 export default function TransportPage() {
+  const transportJsonLd = serviceSchema({
+    name: `${SCHOOL.name} — School transport`,
+    description: 'School bus network with four routes: Bagodar local, Aura-Dama-Giridih, Dumri sector, Bishungarh. Background-verified drivers and conductors.',
+    areaServed: ['Bagodar', 'Aura', 'Dama', 'Mohanpur', 'Giridih', 'Dumri', 'Suriya', 'Chapri', 'Bishungarh', 'Kurhagarhi', 'Harladih'],
+  });
+
   return (
     <>
+      <StructuredData id="ld-transport" schema={transportJsonLd} />
+      <StructuredData
+        id="ld-transport-breadcrumb"
+        schema={breadcrumbSchema([
+          { name: 'Home', href: '/' },
+          { name: 'Facilities', href: '/facilities' },
+          { name: 'Transport', href: '/facilities/transport' },
+        ])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">

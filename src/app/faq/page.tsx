@@ -1,15 +1,29 @@
 import { FAQ } from '@/lib/content';
 import { Reveal } from '@/components/site/Reveal';
+import { StructuredData } from '@/lib/structured-data';
+import { buildMetadata, breadcrumbSchema, faqPageSchema, LAST_UPDATED } from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'Frequently asked questions',
-  description:
-    'Frequently asked questions about National High School, Bagodar — admissions, fees, hostel, transport, scholarships, syllabus.',
-};
+export const metadata = buildMetadata({
+  pageKey: 'faq',
+  lastUpdated: LAST_UPDATED.faq,
+});
 
 export default function FAQPage() {
+  // JSON-LD: FAQPage with English Q/A pairs + SpeakableSpecification.
+  // Each H3 in the rendered list below also gets `speakable` so voice engines
+  // can read the answer aloud.
+  const faqJsonLd = faqPageSchema(
+    FAQ.map((item) => ({ q: item.q, a: item.a })),
+  );
+
   return (
     <>
+      <StructuredData id="ld-faq" schema={faqJsonLd} />
+      <StructuredData
+        id="ld-faq-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'FAQ', href: '/faq' }])}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
@@ -49,7 +63,7 @@ export default function FAQPage() {
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <div className="flex-1">
-                        <h3 className="font-display text-lg text-ink group-open:text-forest-800">
+                        <h3 className="font-display text-lg text-ink group-open:text-forest-800 speakable">
                           {item.q}
                         </h3>
                         <p className="hindi-body text-sm text-slate-600 italic mt-1">{item.qHi}</p>

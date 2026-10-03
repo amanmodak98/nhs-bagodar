@@ -4,16 +4,43 @@ import { Photo } from '@/components/ui/Photo';
 import { Logo } from '@/components/ui/Logo';
 import { imgUrl } from '@/lib/images';
 import { PrincipalSpotlight } from '@/components/site/PrincipalSpotlight';
+import { StructuredData } from '@/lib/structured-data';
+import {
+  buildMetadata,
+  breadcrumbSchema,
+  articleSchema,
+  itemListSchema,
+  LAST_UPDATED,
+} from '@/lib/seo';
+import { lastUpdatedDisplay } from '@/lib/last-updated';
 
-export const metadata = {
-  title: 'About the school',
-  description:
-    'Founded on 14 April 2021, National High School is a Nursery-to-Class 10 English-medium school in Bagodar, Giridih. Read about the principal, commitments, and history.',
-};
+export const metadata = buildMetadata({ pageKey: 'about', lastUpdated: LAST_UPDATED.about });
 
 export default function AboutPage() {
+  const aboutJsonLd = articleSchema({
+    headline: `${SCHOOL.name} — founded 14 April 2021`,
+    description:
+      'Founded on 14 April 2021, National High School is a Nursery-to-Class 10 English-medium school in Bagodar, Giridih. Read about the principal, commitments, and history.',
+    url: '/about',
+    dateModified: LAST_UPDATED.about,
+    authorName: SCHOOL.name,
+    image: '/og-default.png',
+  });
+
   return (
     <>
+      <StructuredData id="ld-about" schema={aboutJsonLd} />
+      <StructuredData
+        id="ld-about-breadcrumb"
+        schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'About', href: '/about' }])}
+      />
+      <StructuredData
+        id="ld-about-commitments"
+        schema={itemListSchema(
+          COMMITMENTS.map((c) => ({ name: `${c.label}: ${c.value}`, description: c.detail })),
+          'ItemList',
+        )}
+      />
       <header className="bg-paper border-b border-rule">
         <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 md:gap-10 items-end">
