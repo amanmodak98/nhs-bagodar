@@ -108,14 +108,18 @@ export function PrincipalSpotlight({ variant = 'home' }: { variant?: 'home' | 'a
           </aside>
           <blockquote className="col-span-12 md:col-span-8 max-w-reading">
             {principal.messageEn ? (
-              <p className="font-display italic text-2xl text-ink leading-snug">"{principal.messageEn}"</p>
+              <p className="font-quote text-fluid-2xl text-balance">
+                &ldquo;{principal.messageEn}&rdquo;
+              </p>
             ) : (
-              <p className="font-display italic text-2xl text-ink leading-snug text-slate-400">
+              <p className="font-quote text-fluid-2xl text-slate-400 text-balance">
                 No quote published yet — add one in <a href="/admin/principal" className="underline">/admin/principal</a>.
               </p>
             )}
             {principal.messageHi ? (
-              <p className="hindi-body text-base text-slate-700 mt-4 italic leading-relaxed">{principal.messageHi}</p>
+              <p className="hindi-body text-fluid-base text-slate-700 mt-4 italic leading-relaxed">
+                {principal.messageHi}
+              </p>
             ) : null}
             <a href="/about#principal" className="btn-link mt-5 inline-block">
               Read the full address →
@@ -159,13 +163,13 @@ export function PrincipalSpotlight({ variant = 'home' }: { variant?: 'home' | 'a
           </aside>
           <div className="col-span-12 md:col-span-8 max-w-reading">
             {principal.messageEn ? (
-              <blockquote className="font-display italic text-2xl text-ink leading-snug border-l-4 border-amber-500 pl-6 py-2">
-                "{principal.messageEn}"
+              <blockquote className="font-quote text-fluid-2xl text-balance border-l-4 border-amber-500 pl-6 py-2">
+                &ldquo;{principal.messageEn}&rdquo;
               </blockquote>
             ) : null}
             {principal.messageHi ? (
-              <p className="hindi-body text-base text-slate-700 italic mt-6 border-l-4 border-forest-700 pl-6 py-2 leading-relaxed">
-                "{principal.messageHi}"
+              <p className="hindi-body text-fluid-base text-slate-700 italic mt-6 border-l-4 border-forest-700 pl-6 py-2 leading-relaxed">
+                &ldquo;{principal.messageHi}&rdquo;
               </p>
             ) : null}
             <p className="mt-6 text-slate-700">

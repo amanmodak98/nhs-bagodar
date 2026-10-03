@@ -85,6 +85,17 @@ h1, h2, h3 {
   line-height: 1.7;
 }
 
+/* Editorial pull-quote — Merriweather is designed for body serif reading;
+   Cinzel italic looks spindly at paragraph length. */
+.font-quote {
+  font-family: var(--font-merriweather), Georgia, 'Times New Roman', serif;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
 /* ---------------------------------------------------------------------- */
 /* Editorial helpers                                                       */
 /* ---------------------------------------------------------------------- */

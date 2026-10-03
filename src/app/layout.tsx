@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Inter, Noto_Serif_Devanagari } from 'next/font/google';
+import { Cinzel, Inter, Merriweather, Noto_Serif_Devanagari } from 'next/font/google';
 import './globals.css';
 import { Marquee } from '@/components/site/Marquee';
 import { ShlokaMarquee } from '@/components/site/ShlokaMarquee';
@@ -40,6 +40,22 @@ const notoDevanagari = Noto_Serif_Devanagari({
   // bundle small on devices that never render Hindi (most English-only views).
   preload: false,
   fallback: ['Mukta', 'Noto Sans Devanagari', 'sans-serif'],
+  adjustFontFallback: true,
+});
+
+/**
+ * Merriweather — editorial body serif. Used for the principal's English quote
+ * and any other long-form body serif passages (Cinzel is a display face and
+ * looks spindly at paragraph length, especially in italic).
+ */
+const merriweather = Merriweather({
+  subsets: ['latin'],
+  weight: ['300', '400', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-merriweather',
+  display: 'swap',
+  preload: false, // only used on a handful of components — not worth preloading
+  fallback: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
   adjustFontFallback: true,
 });
 
@@ -213,7 +229,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en-IN"
       dir="ltr"
-      className={`${cinzel.variable} ${inter.variable} ${notoDevanagari.variable}`}
+      className={`${cinzel.variable} ${inter.variable} ${notoDevanagari.variable} ${merriweather.variable}`}
     >
       <head>
         <meta name="format-detection" content="telephone=no" />

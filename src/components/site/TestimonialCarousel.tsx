@@ -63,8 +63,8 @@ export function TestimonialCarousel() {
     >
       <span aria-hidden className="absolute top-4 left-6 text-amber-400 font-display text-6xl leading-none opacity-40">"</span>
       <div className="relative">
-        <p className="font-display italic text-lg sm:text-xl md:text-2xl leading-snug mb-6 mt-2">
-          {t.quote}
+        <p className="font-quote text-fluid-2xl text-balance mb-6 mt-2">
+          &ldquo;{t.quote}&rdquo;
         </p>
         <p className="hindi-body text-base text-sand-200/80 italic mb-6">
           {t.quoteHi}
