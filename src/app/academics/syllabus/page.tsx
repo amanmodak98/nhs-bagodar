@@ -57,11 +57,11 @@ export default function SyllabusPage() {
   return (
     <>
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Syllabus · पाठ्यक्रम</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Syllabus by class.
               </h1>
               <p className="hindi-sub text-base text-slate-600 mt-3">
@@ -76,7 +76,7 @@ export default function SyllabusPage() {
       </header>
 
       <section>
-        <div className="max-w-edition mx-auto px-6 py-12 md:py-16 space-y-12">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 md:py-16 space-y-12">
           {SYLLABUS.map((s) => (
             <article key={s.cls} className="grid grid-cols-12 gap-6 md:gap-10">
               <header className="col-span-12 md:col-span-3">

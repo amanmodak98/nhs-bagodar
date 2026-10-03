@@ -16,11 +16,11 @@ export default function FacilitiesPage() {
         schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Facilities', href: '/facilities' }])}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Facilities</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Each in daily use. Since the date below.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">

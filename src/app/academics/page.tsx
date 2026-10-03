@@ -42,11 +42,11 @@ export default function AcademicsPage() {
       />
 
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Academics</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Concepts first. Tests later. Always in that order.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">
@@ -76,7 +76,7 @@ export default function AcademicsPage() {
       </header>
 
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-22">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-22">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-rule border border-rule">
             {PROGRAMS.map((p, i) => (
               <article key={p.stage} className="bg-paper p-8 flex flex-col">
@@ -100,7 +100,7 @@ export default function AcademicsPage() {
       </section>
 
       <section className="bg-sand-100 border-b border-sand-200">
-        <div className="max-w-edition mx-auto px-6 py-16">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16">
           <div className="grid grid-cols-12 gap-10">
             <div className="col-span-12 md:col-span-5">
               <div className="eyebrow">Pedagogy</div>

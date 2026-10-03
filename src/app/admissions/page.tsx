@@ -49,11 +49,11 @@ export default function AdmissionsPage() {
         schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Admissions', href: '/admissions' }])}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Admissions 2026–27</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Application for {SCHOOL.levels}.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">
@@ -73,7 +73,7 @@ export default function AdmissionsPage() {
       </header>
 
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-12 md:py-16 grid grid-cols-12 gap-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 md:py-16 grid grid-cols-12 gap-10">
           {/* Left: form */}
           <div className="col-span-12 md:col-span-7">
             <div className="eyebrow">Apply</div>

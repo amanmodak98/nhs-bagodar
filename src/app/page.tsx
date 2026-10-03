@@ -66,16 +66,16 @@ export default async function HomePage() {
           <LaurelRight className="w-12 h-40" />
         </div>
 
-        <div className="max-w-edition mx-auto px-6 pt-10 pb-14 md:pt-14 md:pb-20 relative">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-10 pb-14 md:pt-14 md:pb-20 relative">
           <div className="grid grid-cols-12 gap-6 md:gap-10 items-start">
             <div className="col-span-12 lg:col-span-7 order-2 lg:order-1">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-14 h-14 shrink-0">
+                <div className="w-12 h-12 xs:w-14 xs:h-14 shrink-0">
                   <Logo size="nav" priority />
                 </div>
-                <div>
-                  <div className="font-display text-sm text-forest-800 leading-none">{SCHOOL.name}</div>
-                  <div className="hindi-display text-[10px] tracking-institutional uppercase text-slate-500 mt-1">
+                <div className="min-w-0">
+                  <div className="font-display text-sm text-forest-800 leading-none truncate">{SCHOOL.name}</div>
+                  <div className="hindi-display text-[10px] tracking-institutional uppercase text-slate-500 mt-1 truncate">
                     {SCHOOL.hindiName} · Estd. 2021
                   </div>
                 </div>
@@ -85,38 +85,38 @@ export default async function HomePage() {
                 en="Bagodar · Giridih · Jharkhand"
                 hi="बागोदर · गिरिडीह · झारखण्ड"
               />
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl leading-[1.05] mt-3 text-ink">
+              <h1 className="font-display text-fluid-4xl leading-[1.05] mt-3 text-ink text-balance">
                 {SCHOOL.name}.
-                <span className="block italic text-forest-800 font-light mt-1">
+                <span className="block italic text-forest-800 font-light mt-1 text-fluid-xl">
                   {SCHOOL.tagline.en}
                 </span>
               </h1>
-              <h2 className="hindi-headline text-2xl md:text-3xl lg:text-4xl text-amber-600 mt-3 leading-[1.15]">
+              <h2 className="hindi-headline text-fluid-2xl text-amber-600 mt-3 leading-[1.15]">
                 {SCHOOL.tagline.hi}
               </h2>
-              <div className="mt-6 grid md:grid-cols-2 gap-6 max-w-reading">
-                <p className="text-slate-700 leading-relaxed">
+              <div className="mt-5 md:mt-6 grid md:grid-cols-2 gap-5 md:gap-6 max-w-reading">
+                <p className="text-fluid-base text-slate-700 leading-relaxed">
                   One promise has held since 14 April 2021 — that no child in this region will be held back because of fee. Everything else — the syllabus, the hostel, the buses, the cultural programme — exists to make that promise hold.
                 </p>
-                <p className="hindi-body text-base text-slate-700 leading-relaxed">
+                <p className="hindi-body text-fluid-base text-slate-700 leading-relaxed">
                   14 अप्रैल 2021 से एक ही प्रतिज्ञा है — इस क्षेत्र का कोई भी बच्चा शुल्क के कारण पीछे नहीं रहेगा। पाठ्यक्रम, छात्रावास, बसें, सांस्कृतिक कार्यक्रम — सब इसी प्रतिज्ञा को पूरा करने के लिए हैं।
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/admissions" className="btn-primary">
+                <Link href="/admissions" className="btn-primary text-[13px] xs:text-sm">
                   Apply for admission 2026–27
                 </Link>
-                <Link href="/about" className="btn-secondary">
+                <Link href="/about" className="btn-secondary text-[13px] xs:text-sm">
                   About the school
                 </Link>
                 <Link href="/gallery" className="btn-link">
                   See the campus →
                 </Link>
               </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 md:gap-x-8 gap-y-4">
                 {COMMITMENTS.slice(0, 3).map((c) => (
                   <div key={c.label} className="border-l-2 border-amber-500 pl-4">
-                    <div className="font-display text-2xl text-amber-600 leading-none">{c.value}</div>
+                    <div className="font-display text-fluid-2xl text-amber-600 leading-none">{c.value}</div>
                     <div className="text-[10px] uppercase tracking-institutional text-slate-500 mt-1.5">
                       {c.label}
                     </div>
@@ -139,12 +139,12 @@ export default async function HomePage() {
         <div className="absolute right-0 top-0 bottom-0 w-1/3 hidden lg:block pointer-events-none opacity-40" aria-hidden>
           <div className="absolute inset-y-0 right-0 w-full bg-gradient-to-l from-amber-100/30 to-transparent" />
         </div>
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20 relative">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20 relative">
           <div className="grid grid-cols-12 gap-8 items-center">
             <div className="col-span-12 lg:col-span-7 order-2 lg:order-1">
               <div className="rule-accent mb-3" />
               <div className="eyebrow">Spotlight · पर प्रकाश</div>
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 The day the school opened.
               </h2>
               <p className="hindi-sub text-base text-slate-600 mt-2">
@@ -193,7 +193,7 @@ export default async function HomePage() {
 
       {/* ============================== COUNTERS ============================== */}
       <section className="bg-forest-800 text-sand-100 border-b border-forest-900">
-        <div className="max-w-edition mx-auto px-6 py-12">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-6">
             {[
               { value: 47, suffix: '', label: 'Founding students, 2021', detail: '14 April 2021' },
@@ -202,7 +202,7 @@ export default async function HomePage() {
               { value: 100, suffix: '%', label: 'Syllabus on time', detail: 'guaranteed every year' },
             ].map((c) => (
               <div key={c.label} className="border-l-2 border-amber-500 pl-4">
-                <div className="font-display text-4xl md:text-5xl text-amber-400 leading-none">
+                <div className="font-display text-fluid-4xl text-amber-400 leading-none">
                   <CountUp to={c.value} suffix={c.suffix} />
                 </div>
                 <div className="mt-3 text-[11px] uppercase tracking-institutional text-sand-200 font-semibold">
@@ -217,7 +217,7 @@ export default async function HomePage() {
 
       {/* ============================== SIX DOORS ============================== */}
       <section className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <Reveal className="grid grid-cols-12 gap-8 md:gap-10">
             <header className="col-span-12 md:col-span-4">
               <div className="flex items-center justify-between mb-3">
@@ -226,10 +226,10 @@ export default async function HomePage() {
                 <LaurelRight className="w-8 h-12 text-forest-800" />
               </div>
               <BilingualLabel en="Discover the school" hi="विद्यालय की खोज" />
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 Six doors. Pick one.
               </h2>
-              <h3 className="hindi-headline text-xl md:text-2xl text-forest-800 mt-2">
+              <h3 className="hindi-headline text-fluid-xl text-forest-800 mt-2">
                 छह द्वार। एक चुनें।
               </h3>
               <p className="mt-5 text-slate-700 max-w-md text-sm leading-relaxed">
@@ -268,7 +268,7 @@ export default async function HomePage() {
 
       {/* ============================== PRINCIPAL ============================== */}
       <section className="bg-sand-100 border-b border-sand-200">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <Reveal>
             <PrincipalSpotlight variant="home" />
           </Reveal>
@@ -277,11 +277,11 @@ export default async function HomePage() {
 
       {/* ============================== FACULTY SPOTLIGHT ============================== */}
       <section className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="flex items-end justify-between mb-10 gap-4 flex-wrap">
             <div>
               <div className="eyebrow">Faculty · शिक्षक वर्ग</div>
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 Who teaches here.
               </h2>
               <p className="hindi-sub text-base text-slate-600 mt-2">
@@ -299,11 +299,11 @@ export default async function HomePage() {
 
       {/* ============================== LIFE AT NHS — EDITORIAL ============================== */}
       <section className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="flex items-end justify-between mb-10 gap-4 flex-wrap">
             <div>
               <div className="eyebrow">Photographs from the campus</div>
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 Life at N.H.S.
               </h2>
               <p className="hindi-sub text-sm text-slate-600 mt-2">
@@ -349,13 +349,13 @@ export default async function HomePage() {
 
       {/* ============================== FOUR STAGES ============================== */}
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <header className="max-w-2xl mb-10">
             <BilingualLabel en="Academics" hi="शिक्षा" />
-            <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+            <h2 className="font-display text-fluid-3xl text-ink mt-3">
               Four stages. One expectation.
             </h2>
-            <h3 className="hindi-headline text-xl md:text-2xl text-forest-800 mt-2">
+            <h3 className="hindi-headline text-fluid-xl text-forest-800 mt-2">
               चार स्तर। एक अपेक्षा।
             </h3>
             <p className="mt-4 text-slate-700">
@@ -390,11 +390,11 @@ export default async function HomePage() {
 
       {/* ============================== TESTIMONIALS ============================== */}
       <section className="bg-sand-100 border-b border-sand-200">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-10">
             <header className="col-span-12 md:col-span-4">
               <div className="eyebrow">What parents say</div>
-              <h2 className="font-display text-3xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 From our community
               </h2>
               <p className="hindi-sub text-sm text-slate-600 mt-2">
@@ -416,11 +416,11 @@ export default async function HomePage() {
 
       {/* ============================== ANNUAL FUNCTION ============================== */}
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-8 md:gap-10 items-start">
             <header className="col-span-12 md:col-span-5">
               <div className="eyebrow">Annual Function · वार्षिक उत्सव</div>
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 On stage, every November.
               </h2>
               <p className="hindi-sub text-sm text-slate-600 mt-2">
@@ -444,14 +444,14 @@ export default async function HomePage() {
 
       {/* ============================== SCHOLARSHIPS ============================== */}
       <section className="bg-forest-800 text-sand-100 border-b border-forest-900">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-8 md:gap-10">
             <header className="col-span-12 md:col-span-5">
               <BilingualLabel en="Scholarships & fee relief" />
-              <h2 className="font-display text-3xl md:text-4xl mt-3 text-paper">
+              <h2 className="font-display text-fluid-3xl mt-3 text-paper">
                 No child turned away for fee.
               </h2>
-              <h3 className="hindi-headline text-xl md:text-2xl text-amber-300 mt-2">
+              <h3 className="hindi-headline text-fluid-xl text-amber-300 mt-2">
                 शुल्क के कारण किसी बच्चे को वंचित नहीं किया जाएगा।
               </h3>
               <p className="mt-4 text-sand-200/90 max-w-md">
@@ -465,7 +465,7 @@ export default async function HomePage() {
               <ul className="divide-y divide-forest-700">
                 {SCHOLARSHIPS.map((s, i) => (
                   <li key={s.title} className="py-5 flex items-start gap-4">
-                    <span className="font-display text-2xl text-amber-400 w-10 shrink-0 leading-none">
+                    <span className="font-display text-fluid-2xl text-amber-400 w-10 shrink-0 leading-none">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <div>
@@ -483,11 +483,11 @@ export default async function HomePage() {
 
       {/* ============================== BUS ROUTES ============================== */}
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-8">
             <header className="col-span-12 md:col-span-4">
               <div className="eyebrow">Bus routes · बस मार्ग</div>
-              <h2 className="font-display text-3xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 Four routes. One schedule.
               </h2>
               <p className="text-sm text-slate-700 mt-4">
@@ -518,11 +518,11 @@ export default async function HomePage() {
 
       {/* ============================== TIMELINE ============================== */}
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-8 md:gap-10">
             <header className="col-span-12 md:col-span-4">
               <div className="eyebrow">Six years, one building</div>
-              <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
+              <h2 className="font-display text-fluid-3xl text-ink mt-3">
                 The school's first years.
               </h2>
               <p className="hindi-sub text-sm text-slate-600 mt-2">
@@ -532,7 +532,7 @@ export default async function HomePage() {
             <ol className="col-span-12 md:col-span-8">
               {TIMELINE.map((t, i) => (
                 <li key={t.year} className="grid grid-cols-12 gap-4 py-4 border-t border-rule first:border-t-0">
-                  <div className="col-span-3 md:col-span-2 font-display text-2xl text-amber-600">{t.year}</div>
+                  <div className="col-span-3 md:col-span-2 font-display text-fluid-2xl text-amber-600">{t.year}</div>
                   <div className="col-span-1 hidden md:flex items-center">
                     <span className="block w-2 h-2 rounded-full bg-forest-800" />
                   </div>
@@ -553,7 +553,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-12 gap-8 items-center">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Admissions 2026–27 · प्रवेश</div>
-              <h2 className="font-display text-2xl md:text-3xl text-ink mt-2">
+              <h2 className="font-display text-fluid-2xl md:text-fluid-3xl text-ink mt-2">
                 Walk into the office any weekday between 09:00 and 15:00.
               </h2>
               <p className="hindi-sub text-sm text-slate-600 mt-2">

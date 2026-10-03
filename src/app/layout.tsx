@@ -13,23 +13,34 @@ import { SITE_URL, OG_DEFAULT, canonical, LAST_UPDATED } from '@/lib/seo';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['500', '600', '700'],
   variable: '--font-cinzel',
   display: 'swap',
+  preload: true,
+  fallback: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+  adjustFontFallback: true,
 });
 
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-inter',
   display: 'swap',
+  preload: true,
+  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica Neue', 'sans-serif'],
+  adjustFontFallback: true,
 });
 
 const notoDevanagari = Noto_Serif_Devanagari({
   subsets: ['devanagari'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '600', '700'],
   variable: '--font-noto-devanagari',
   display: 'swap',
+  // Only preload on pages that show Devanagari. Skipping preload keeps the initial
+  // bundle small on devices that never render Hindi (most English-only views).
+  preload: false,
+  fallback: ['Mukta', 'Noto Sans Devanagari', 'sans-serif'],
+  adjustFontFallback: true,
 });
 
 /* -------------------------------------------------------------------------- */

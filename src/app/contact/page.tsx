@@ -25,11 +25,11 @@ export default function ContactPage() {
         schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact' }])}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Contact & visit</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Come see us. Or call.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">
@@ -41,7 +41,7 @@ export default function ContactPage() {
       </header>
 
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-12 md:py-16">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 md:py-16">
           <div className="grid grid-cols-12 gap-10">
             {/* Contact details */}
             <div className="col-span-12 md:col-span-5 space-y-8">

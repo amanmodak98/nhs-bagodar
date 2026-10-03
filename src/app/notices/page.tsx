@@ -64,11 +64,11 @@ export default async function NoticesPage() {
         schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Notices', href: '/notices' }])}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Notice board</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 All notices & circulars.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">
@@ -91,7 +91,7 @@ export default async function NoticesPage() {
       </header>
 
       <section>
-        <div className="max-w-edition mx-auto px-6 py-12 space-y-12">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 space-y-12">
           {categories.map((cat) => {
             const items = grouped.get(cat)!.sort((a, b) => b.publishDate.localeCompare(a.publishDate));
             return (

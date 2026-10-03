@@ -42,11 +42,11 @@ export default function AboutPage() {
         )}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 md:gap-10 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">About the school · विद्यालय परिचय</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 We were founded by teachers who had run out of patience.
               </h1>
               <p className="mt-5 text-lg text-slate-700 max-w-reading">
@@ -74,14 +74,14 @@ export default function AboutPage() {
 
       {/* Principal */}
       <section id="principal" className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-22 scroll-mt-24">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-22 scroll-mt-24">
           <PrincipalSpotlight variant="about" />
         </div>
       </section>
 
       {/* Commitments */}
       <section className="bg-sand-100 border-b border-sand-200">
-        <div className="max-w-edition mx-auto px-6 py-16">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16">
           <header className="max-w-2xl mb-10">
             <div className="eyebrow">What we will — and will not — promise</div>
             <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
@@ -104,7 +104,7 @@ export default function AboutPage() {
 
       {/* Timeline */}
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-22">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-22">
           <header className="max-w-2xl mb-10">
             <div className="eyebrow">History</div>
             <h2 className="font-display text-3xl md:text-4xl text-ink mt-3">
@@ -124,7 +124,7 @@ export default function AboutPage() {
 
       {/* Visit CTA */}
       <section className="bg-forest-800 text-sand-100">
-        <div className="max-w-edition mx-auto px-6 py-14 grid grid-cols-12 gap-6 items-center">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-14 grid grid-cols-12 gap-6 items-center">
           <div className="col-span-12 md:col-span-8">
             <h2 className="font-display text-2xl md:text-3xl">Visit the campus.</h2>
             <p className="text-sand-200/90 mt-2 max-w-reading">

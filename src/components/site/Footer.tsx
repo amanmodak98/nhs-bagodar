@@ -5,14 +5,16 @@ import { Logo } from '@/components/ui/Logo';
 export function Footer() {
   return (
     <footer className="bg-paper border-t border-rule">
-      <div className="max-w-edition mx-auto px-6 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 md:pt-16 pb-8 md:pb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10">
           <div className="md:col-span-5">
-            <div className="flex items-center gap-4 mb-5">
-              <Logo size="mark" framed priority />
-              <div className="leading-none">
-                <div className="font-display text-base text-ink">{SCHOOL.name}</div>
-                <div className="hindi-display text-[10px] tracking-institutional uppercase text-slate-500 mt-0.5">
+            <div className="flex items-center gap-3 md:gap-4 mb-5">
+              <div className="w-12 h-12 md:w-16 md:h-16 shrink-0">
+                <Logo size="mark" framed priority />
+              </div>
+              <div className="leading-none min-w-0">
+                <div className="font-display text-base text-ink truncate">{SCHOOL.name}</div>
+                <div className="hindi-display text-[10px] tracking-institutional uppercase text-slate-500 mt-0.5 truncate">
                   {SCHOOL.hindiName}
                 </div>
               </div>
@@ -21,16 +23,16 @@ export function Footer() {
               "{SCHOOL.motto.english}"
             </p>
             <p className="text-sm text-slate-500 mt-1">{SCHOOL.motto.sanskrit}</p>
-            <p className="mt-5 text-sm text-slate-700 max-w-md">
+            <p className="mt-4 md:mt-5 text-sm text-slate-700 max-w-md">
               {SCHOOL.location}, {SCHOOL.district}, {SCHOOL.state} — {SCHOOL.pincode}
             </p>
             <p className="text-sm text-slate-700 mt-2">
               {SCHOOL.phones.join(' · ')}
             </p>
-            <p className="text-sm text-slate-500 mt-1">{SCHOOL.email}</p>
+            <p className="text-sm text-slate-500 mt-1 break-all">{SCHOOL.email}</p>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="sm:col-span-1 md:col-span-3">
             <div className="eyebrow mb-4">Visit</div>
             <ul className="space-y-2 text-sm">
               <li><Link href="/about" className="text-ink hover:text-forest-800">About the school</Link></li>
@@ -42,7 +44,7 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="md:col-span-4">
+          <div className="sm:col-span-2 md:col-span-4">
             <div className="eyebrow mb-4">Compliance & admissions</div>
             <ul className="space-y-2 text-sm">
               <li><Link href="/admissions" className="text-ink hover:text-forest-800">Apply for admission 2026–27</Link></li>
@@ -50,7 +52,7 @@ export function Footer() {
               <li><Link href="/notices" className="text-ink hover:text-forest-800">Notices & circulars</Link></li>
               <li><Link href="/admin/login" className="text-slate-500 hover:text-forest-800">Admin sign in</Link></li>
             </ul>
-            <div className="mt-6 p-4 bg-sand-100 border border-sand-200 rounded-sm">
+            <div className="mt-5 md:mt-6 p-4 bg-sand-100 border border-sand-200 rounded-sm">
               <div className="eyebrow mb-2 text-amber-600">100% free</div>
               <p className="text-sm text-slate-700">
                 Tuition, books, uniform and bus fee fully waived for orphan children. Apply at the school office with BDO certificate.
@@ -59,12 +61,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 pt-6 border-t border-rule flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-4">
+        <div className="mt-10 md:mt-14 pt-5 md:pt-6 border-t border-rule flex flex-col md:flex-row flex-wrap items-start md:items-center justify-between gap-3 md:gap-4 text-xs text-slate-500">
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
             <span>Estd. {SCHOOL.established}</span>
-            <span aria-hidden>·</span>
+            <span aria-hidden className="hidden md:inline">·</span>
             <span>{SCHOOL.affiliation}</span>
-            <span aria-hidden>·</span>
+            <span aria-hidden className="hidden md:inline">·</span>
             <span>{SCHOOL.medium}</span>
           </div>
           <div className="flex items-center gap-4">
@@ -74,7 +76,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-3 text-xs text-slate-500 flex flex-col md:flex-row flex-wrap items-start md:items-center justify-between gap-3">
           <span>
             © {new Date().getFullYear()} {SCHOOL.name}. All rights reserved.
           </span>

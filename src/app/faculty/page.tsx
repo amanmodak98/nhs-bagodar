@@ -16,11 +16,11 @@ export default function FacultyPage() {
         schema={breadcrumbSchema([{ name: 'Home', href: '/' }, { name: 'Faculty', href: '/faculty' }])}
       />
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Faculty · शिक्षक वर्ग</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Who teaches here.
               </h1>
               <p className="hindi-sub text-base text-slate-600 mt-3">
@@ -37,7 +37,7 @@ export default function FacultyPage() {
       </header>
 
       <section>
-        <div className="max-w-edition mx-auto px-6 py-12">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12">
           <FacultyDirectory />
           <p className="text-xs text-slate-500 mt-4">
             <strong>Note.</strong> Faculty data is published per CBSE Affiliation Bye-Laws §3.1.

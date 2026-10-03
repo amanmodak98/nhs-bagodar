@@ -23,11 +23,11 @@ export default function DownloadsPage() {
   return (
     <>
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Downloads · डाउनलोड</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 Notices, syllabus, book list.
               </h1>
               <p className="hindi-sub text-base text-slate-600 mt-3">
@@ -50,7 +50,7 @@ export default function DownloadsPage() {
       </header>
 
       <section>
-        <div className="max-w-edition mx-auto px-6 py-12 md:py-16">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 md:py-16">
           <DownloadsClient categories={CATEGORIES} />
         </div>
       </section>

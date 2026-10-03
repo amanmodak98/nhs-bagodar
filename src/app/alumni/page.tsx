@@ -11,11 +11,11 @@ export default function AlumniPage() {
   return (
     <>
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Alumni · पूर्व छात्र</div>
-              <h1 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.05]">
+              <h1 className="font-display text-fluid-4xl text-ink mt-3 leading-[1.05]">
                 First batch in 2026–27.
               </h1>
               <p className="hindi-sub text-base text-slate-600 mt-3">
@@ -30,7 +30,7 @@ export default function AlumniPage() {
       </header>
 
       <section className="border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 py-16 md:py-20">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-16 md:py-20">
           <div className="grid grid-cols-12 gap-10">
             <div className="col-span-12 md:col-span-7">
               <div className="eyebrow">Register your interest</div>

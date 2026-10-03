@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <>
       <header className="bg-paper border-b border-rule">
-        <div className="max-w-edition mx-auto px-6 pt-12 pb-10">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 pt-12 pb-10">
           <div className="grid grid-cols-12 gap-8 items-end">
             <div className="col-span-12 md:col-span-8">
               <div className="eyebrow">Legal · कानूनी</div>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       </header>
 
       <section>
-        <div className="max-w-edition mx-auto px-6 py-12 md:py-16">
+        <div className="max-w-edition mx-auto px-4 xs:px-6 py-12 md:py-16">
           <article className="max-w-reading space-y-6 text-slate-700 leading-relaxed">
             <p>
               {SCHOOL.name} ("the school", "we", "us") operates this website and an admissions inquiry service. This policy explains what we collect, how we use it, and the choices you have.
