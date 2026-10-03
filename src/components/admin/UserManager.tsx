@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { AdminInput, AdminSelect } from '@/components/admin/AdminField';
+import { AdminTable } from '@/components/admin/AdminTable';
 
 interface User {
   id: number;
@@ -13,15 +15,6 @@ interface User {
 }
 
 const ROLES = ['admin', 'editor', 'viewer'];
-
-function fmtDate(iso?: string | null) {
-  if (!iso) return '—';
-  try {
-    return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  } catch {
-    return iso;
-  }
-}
 
 function fmtRel(iso?: string | null) {
   if (!iso) return 'never';
@@ -75,7 +68,7 @@ export function UserManager({ initial }: { initial: User[] }) {
 
   async function toggleActive(u: User) {
     const next = { ...u, isActive: !u.isActive };
-    setUsers((p) => (p.map((x) => (x.id === u.id ? next : x))));
+    setUsers((p) => p.map((x) => (x.id === u.id ? next : x)));
     await fetch('/api/admin/users', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
@@ -98,7 +91,6 @@ export function UserManager({ initial }: { initial: User[] }) {
   async function resetPassword(u: User) {
     const pwd = prompt(`Reset password for ${u.username}? Enter new password:`);
     if (!pwd) return;
-    setUsers((p) => p.map((x) => (x.id === u.id ? x : x)));
     await fetch('/api/admin/users', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
@@ -109,72 +101,133 @@ export function UserManager({ initial }: { initial: User[] }) {
 
   return (
     <div className="space-y-10">
-      <section className="card-hair">
-        <h2 className="font-display text-lg text-ink mb-4">Add user</h2>
+      <section className="card-hair p-4 md:p-6">
+        <h2 className="font-display text-base md:text-lg text-ink mb-4">Add user</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Username</label>
-            <input value={draft.username} onChange={(e) => setDraft({ ...draft, username: e.target.value })} className="input-rule mt-1" placeholder="e.g. principal" />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Password</label>
-            <input type="password" value={draft.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} className="input-rule mt-1" />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Display name</label>
-            <input value={draft.displayName} onChange={(e) => setDraft({ ...draft, displayName: e.target.value })} className="input-rule mt-1" placeholder="e.g. Sri Rajesh Kumar Mahto" />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Role</label>
-            <select value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })} className="input-rule mt-1 bg-paper">
-              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-          </div>
+          <AdminInput
+            id="user-username"
+            label="Username"
+            required
+            value={draft.username}
+            onChange={(e) => setDraft({ ...draft, username: e.target.value })}
+            placeholder="e.g. principal"
+          />
+          <AdminInput
+            id="user-password"
+            label="Password"
+            required
+            type="password"
+            value={draft.password}
+            onChange={(e) => setDraft({ ...draft, password: e.target.value })}
+          />
+          <AdminInput
+            id="user-display"
+            label="Display name"
+            value={draft.displayName}
+            onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+            placeholder="e.g. Sri Rajesh Kumar Mahto"
+          />
+          <AdminSelect
+            id="user-role"
+            label="Role"
+            value={draft.role}
+            onChange={(e) => setDraft({ ...draft, role: e.target.value })}
+          >
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </AdminSelect>
         </div>
-        {err && <div className="text-sm text-amber-700 mt-3">{err}</div>}
+        {err && (
+          <div role="alert" className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2">
+            {err}
+          </div>
+        )}
         <div className="mt-4">
-          <button onClick={add} className="btn-primary">Add user</button>
+          <button onClick={add} className="btn-primary">
+            Add user
+          </button>
         </div>
       </section>
 
       <section>
-        <h2 className="font-display text-lg text-ink mb-4">All users ({users.length})</h2>
-        <div className="border-y border-rule overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ink">
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Username</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden md:table-cell">Display name</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Role</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden lg:table-cell">Last login</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Status</th>
-                <th className="text-right py-2 font-display text-xs uppercase tracking-institutional">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className="border-b border-rule-soft">
-                  <td className="py-2 pr-3 font-mono text-ink">{u.username}</td>
-                  <td className="py-2 pr-3 text-slate-700 hidden md:table-cell">{u.displayName || '—'}</td>
-                  <td className="py-2 pr-3">
-                    <span className={'pill text-[10px] ' + (u.role === 'admin' ? 'pill-forest' : '')}>{u.role}</span>
-                  </td>
-                  <td className="py-2 pr-3 text-slate-500 text-xs hidden lg:table-cell">{fmtRel(u.lastLoginAt)}</td>
-                  <td className="py-2 pr-3">
-                    <span className={'pill text-[10px] ' + (u.isActive ? 'pill-forest' : '')}>{u.isActive ? 'active' : 'disabled'}</span>
-                  </td>
-                  <td className="py-2 text-right">
-                    <button onClick={() => resetPassword(u)} className="btn-link text-xs mr-3">Reset PW</button>
-                    <button onClick={() => toggleActive(u)} className="btn-link text-xs mr-3">{u.isActive ? 'Disable' : 'Enable'}</button>
-                    <button onClick={() => remove(u.id)} className="text-amber-700 hover:underline text-xs" disabled={u.username === 'admin'}>Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2 className="font-display text-base md:text-lg text-ink mb-4">All users ({users.length})</h2>
+        <AdminTable
+          getRowKey={(u) => u.id}
+          rows={users}
+          emptyMessage="No other users yet. Add one above."
+          columns={[
+            {
+              key: 'username',
+              label: 'Username',
+              render: (u) => <span className="font-mono text-ink">{u.username}</span>,
+            },
+            {
+              key: 'display',
+              label: 'Display name',
+              render: (u) => <span className="text-slate-700">{u.displayName || '—'}</span>,
+              mobileHide: true,
+            },
+            {
+              key: 'role',
+              label: 'Role',
+              render: (u) => (
+                <span className={'pill text-[10px] ' + (u.role === 'admin' ? 'pill-forest' : '')}>{u.role}</span>
+              ),
+            },
+            {
+              key: 'last',
+              label: 'Last login',
+              render: (u) => <span className="text-slate-500 text-xs">{fmtRel(u.lastLoginAt)}</span>,
+              mobileHide: true,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              render: (u) => (
+                <span className={'pill text-[10px] ' + (u.isActive ? 'pill-forest' : '')}>
+                  {u.isActive ? 'active' : 'disabled'}
+                </span>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              headerClassName: 'text-right',
+              cellClassName: 'text-right',
+              render: (u) => (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    onClick={() => resetPassword(u)}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-forest-800 hover:underline"
+                  >
+                    Reset PW
+                  </button>
+                  <button
+                    onClick={() => toggleActive(u)}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-forest-800 hover:underline"
+                  >
+                    {u.isActive ? 'Disable' : 'Enable'}
+                  </button>
+                  <button
+                    onClick={() => remove(u.id)}
+                    disabled={u.username === 'admin'}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-amber-700 hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ),
+            },
+          ]}
+        />
         <p className="text-xs text-slate-500 mt-3">
-          The <code className="font-mono">admin</code> user cannot be deleted. Roles: <code className="font-mono">admin</code> (full access), <code className="font-mono">editor</code> (manage notices/faculty), <code className="font-mono">viewer</code> (read-only).
+          The <code className="font-mono">admin</code> user cannot be deleted. Roles:{' '}
+          <code className="font-mono">admin</code> (full access),{' '}
+          <code className="font-mono">editor</code> (manage notices/faculty),{' '}
+          <code className="font-mono">viewer</code> (read-only).
         </p>
       </section>
     </div>

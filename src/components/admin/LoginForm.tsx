@@ -1,10 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export function LoginForm() {
   const router = useRouter();
+  const ids = {
+    username: useId(),
+    password: useId(),
+    error: useId(),
+  };
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -35,38 +40,58 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 space-y-4">
+    <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
       <div>
-        <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">
+        <label
+          htmlFor={ids.username}
+          className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold"
+        >
           Username
         </label>
         <input
+          id={ids.username}
           required
+          aria-required="true"
+          autoComplete="username"
+          inputMode="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="input-rule mt-2"
-          autoComplete="username"
+          className="input-rule min-h-[44px] w-full text-base py-3 mt-1"
         />
       </div>
       <div>
-        <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">
+        <label
+          htmlFor={ids.password}
+          className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold"
+        >
           Password
         </label>
         <input
+          id={ids.password}
           required
+          aria-required="true"
           type="password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="input-rule mt-2"
-          autoComplete="current-password"
+          className="input-rule min-h-[44px] w-full text-base py-3 mt-1"
         />
       </div>
       {error && (
-        <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-sm">
+        <div
+          id={ids.error}
+          role="alert"
+          aria-live="polite"
+          className="text-sm text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-sm"
+        >
           {error}
         </div>
       )}
-      <button type="submit" className="btn-primary w-full justify-center" disabled={loading}>
+      <button
+        type="submit"
+        className="btn-primary w-full justify-center min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
+        disabled={loading}
+      >
         {loading ? 'Signing in…' : 'Sign in'}
       </button>
     </form>

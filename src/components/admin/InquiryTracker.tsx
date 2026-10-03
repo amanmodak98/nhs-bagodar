@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Inquiry, InquiryStatus } from '@/lib/types';
+import { AdminTable } from '@/components/admin/AdminTable';
 
 const STATUSES: InquiryStatus[] = ['new', 'contacted', 'enrolled', 'closed'];
 
@@ -46,76 +47,121 @@ export function InquiryTracker({ initial }: { initial: Inquiry[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-slate-500">Filter:</span>
-          {(['all', ...STATUSES] as const).map((s) => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
-              className={
-                'px-3 py-1 border text-xs uppercase tracking-institutional ' +
-                (filter === s ? 'bg-forest-800 text-sand-100 border-forest-800' : 'border-rule text-ink hover:bg-sand-50')
-              }
-            >
-              {s} <span className="text-slate-400">({s === 'all' ? items.length : items.filter((i) => i.status === s).length})</span>
-            </button>
-          ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-sm overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
+          <span className="text-slate-500 shrink-0">Filter:</span>
+          {(['all', ...STATUSES] as const).map((s) => {
+            const active = filter === s;
+            const count = s === 'all' ? items.length : items.filter((i) => i.status === s).length;
+            return (
+              <button
+                key={s}
+                onClick={() => setFilter(s)}
+                aria-pressed={active}
+                className={
+                  'shrink-0 inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-3 py-1 border text-xs uppercase tracking-institutional ' +
+                  (active
+                    ? 'bg-forest-800 text-sand-100 border-forest-800'
+                    : 'border-rule text-ink hover:bg-sand-50')
+                }
+              >
+                {s}{' '}
+                <span className={'text-[10px] ml-1 ' + (active ? 'opacity-80' : 'text-slate-400')}>
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <button onClick={exportCSV} className="btn-secondary text-sm">Export CSV ↓</button>
+        <button
+          onClick={exportCSV}
+          className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 text-sm border border-ink text-ink hover:bg-ink hover:text-paper rounded-sm transition-colors shrink-0"
+        >
+          Export CSV ↓
+        </button>
       </div>
 
-      <div className="border-y border-rule overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-ink">
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Date</th>
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Student</th>
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Guardian</th>
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Phone</th>
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden md:table-cell">Class</th>
-              <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Status</th>
-              <th className="text-right py-2 font-display text-xs uppercase tracking-institutional">Set</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.length === 0 && (
-              <tr>
-                <td colSpan={7} className="py-10 text-center text-slate-500 font-display italic">
-                  No inquiries in this view.
-                </td>
-              </tr>
-            )}
-            {visible.map((i) => (
-              <tr key={i.id} className="border-b border-rule-soft align-top">
-                <td className="py-2 pr-3 font-display text-amber-600 w-28">
-                  {new Date(i.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
-                </td>
-                <td className="py-2 pr-3 text-ink">{i.studentName}</td>
-                <td className="py-2 pr-3 text-slate-700">{i.guardianName}</td>
-                <td className="py-2 pr-3 text-slate-700 font-mono text-xs">
-                  <a href={`tel:${i.phone}`} className="hover:text-forest-800">{i.phone}</a>
-                </td>
-                <td className="py-2 pr-3 text-slate-700 hidden md:table-cell">{i.classApplied}</td>
-                <td className="py-2 pr-3">
-                  <span className={'pill text-[10px] ' + (i.status === 'new' ? 'pill-amber' : i.status === 'enrolled' ? 'pill-forest' : '')}>
-                    {i.status}
-                  </span>
-                </td>
-                <td className="py-2 text-right">
-                  <select
-                    value={i.status}
-                    onChange={(e) => changeStatus(i.id, e.target.value as InquiryStatus)}
-                    className="text-xs border border-rule px-2 py-1 bg-paper"
-                  >
-                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <AdminTable
+        getRowKey={(i) => i.id}
+        rows={visible}
+        emptyMessage={`No inquiries with status "${filter}".`}
+        columns={[
+          {
+            key: 'date',
+            label: 'Date',
+            render: (i) => (
+              <span className="font-display text-amber-600">
+                {new Date(i.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+              </span>
+            ),
+            cellClassName: 'font-display text-amber-600 w-28',
+            mobileHide: true,
+          },
+          {
+            key: 'student',
+            label: 'Student',
+            render: (i) => <span className="text-ink font-medium">{i.studentName}</span>,
+          },
+          {
+            key: 'guardian',
+            label: 'Guardian',
+            render: (i) => <span className="text-slate-700">{i.guardianName}</span>,
+            mobileHide: true,
+          },
+          {
+            key: 'phone',
+            label: 'Phone',
+            render: (i) => (
+              <a
+                href={`tel:${i.phone}`}
+                className="font-mono text-xs text-slate-700 hover:text-forest-800 break-all"
+              >
+                {i.phone}
+              </a>
+            ),
+          },
+          {
+            key: 'class',
+            label: 'Class',
+            render: (i) => <span className="text-slate-700">{i.classApplied}</span>,
+            mobileHide: true,
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            render: (i) => (
+              <span
+                className={
+                  'pill text-[10px] ' +
+                  (i.status === 'new' ? 'pill-amber' : i.status === 'enrolled' ? 'pill-forest' : '')
+                }
+              >
+                {i.status}
+              </span>
+            ),
+          },
+          {
+            key: 'set',
+            label: 'Set',
+            headerClassName: 'text-right',
+            cellClassName: 'text-right',
+            render: (i) => (
+              <select
+                value={i.status}
+                onChange={(e) => changeStatus(i.id, e.target.value as InquiryStatus)}
+                className="min-h-[44px] md:min-h-0 text-xs border border-rule px-2 py-1 bg-paper rounded-sm"
+                aria-label={`Change status of inquiry ${i.studentName}`}
+              >
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

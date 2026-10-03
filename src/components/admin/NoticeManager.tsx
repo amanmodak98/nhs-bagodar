@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Notice, NoticeCategory } from '@/lib/types';
+import { AdminInput, AdminTextarea, AdminSelect, AdminCheckbox } from '@/components/admin/AdminField';
+import { AdminTable } from '@/components/admin/AdminTable';
 
 const CATEGORIES: NoticeCategory[] = ['admissions', 'academic', 'holiday', 'event', 'circular', 'exam', 'general'];
 
@@ -64,72 +66,74 @@ export function NoticeManager({ initialNotices }: { initialNotices: Notice[] }) 
   return (
     <div className="space-y-10">
       {/* New notice form */}
-      <section className="card-hair">
-        <h2 className="font-display text-lg text-ink mb-4">New notice</h2>
+      <section className="card-hair p-4 md:p-6">
+        <h2 className="font-display text-base md:text-lg text-ink mb-4">New notice</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <AdminInput
+            id="notice-title"
+            label="Title"
+            span={2}
+            value={draft.title}
+            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+          />
+          <AdminSelect
+            id="notice-category"
+            label="Category"
+            value={draft.category}
+            onChange={(e) => setDraft({ ...draft, category: e.target.value as NoticeCategory })}
+          >
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </AdminSelect>
+          <AdminInput
+            id="notice-date"
+            type="date"
+            label="Publish date"
+            value={draft.publishDate}
+            onChange={(e) => setDraft({ ...draft, publishDate: e.target.value })}
+          />
+          <AdminTextarea
+            id="notice-body"
+            label="Body"
+            span={2}
+            rows={4}
+            value={draft.body}
+            onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+          />
+          <AdminInput
+            id="notice-file"
+            label={
+              <>
+                Attachment URL{' '}
+                <span className="text-slate-400 normal-case tracking-normal">(PDF in R2, optional)</span>
+              </>
+            }
+            span={2}
+            value={draft.fileUrl}
+            onChange={(e) => setDraft({ ...draft, fileUrl: e.target.value })}
+            placeholder="/files/circular.pdf or https://..."
+            className="font-mono"
+            hint="Upload PDF to Cloudflare R2 bucket (production) — file URL goes here. In development you can paste any path."
+          />
           <div className="md:col-span-2">
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Title</label>
-            <input
-              value={draft.title}
-              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              className="input-rule mt-1"
-            />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Category</label>
-            <select
-              value={draft.category}
-              onChange={(e) => setDraft({ ...draft, category: e.target.value as NoticeCategory })}
-              className="input-rule mt-1 bg-paper"
-            >
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Publish date</label>
-            <input
-              type="date"
-              value={draft.publishDate}
-              onChange={(e) => setDraft({ ...draft, publishDate: e.target.value })}
-              className="input-rule mt-1"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Body</label>
-            <textarea
-              rows={4}
-              value={draft.body}
-              onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-              className="input-rule mt-1 resize-y leading-relaxed"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">
-              Attachment URL <span className="text-slate-400 normal-case tracking-normal">(PDF in R2, optional)</span>
-            </label>
-            <input
-              value={draft.fileUrl}
-              onChange={(e) => setDraft({ ...draft, fileUrl: e.target.value })}
-              className="input-rule mt-1 font-mono text-sm"
-              placeholder="/files/circular.pdf or https://..."
-            />
-            <p className="text-xs text-slate-500 mt-1">
-              Upload PDF to Cloudflare R2 bucket (production) — file URL goes here. In development you can paste any path.
-            </p>
-          </div>
-          <label className="md:col-span-2 inline-flex items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
+            <AdminCheckbox
+              id="notice-active"
+              label="Publish as active notice"
               checked={draft.isActive}
-              onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
-              className="w-4 h-4"
+              onChange={(v) => setDraft({ ...draft, isActive: v })}
             />
-            Publish as active notice
-          </label>
+          </div>
         </div>
-        {error && <div className="text-sm text-amber-700 mt-3">{error}</div>}
+        {error && (
+          <div role="alert" className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2">
+            {error}
+          </div>
+        )}
         <div className="mt-4">
-          <button onClick={create} disabled={saving || !draft.title || !draft.body} className="btn-primary">
+          <button
+            onClick={create}
+            disabled={saving || !draft.title || !draft.body}
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             {saving ? 'Publishing…' : 'Publish notice'}
           </button>
         </div>
@@ -137,46 +141,68 @@ export function NoticeManager({ initialNotices }: { initialNotices: Notice[] }) 
 
       {/* Existing notices */}
       <section>
-        <h2 className="font-display text-lg text-ink mb-4">All notices ({items.length})</h2>
-        <div className="border-y border-rule">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ink">
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Date</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Title</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden md:table-cell">Category</th>
-                <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Status</th>
-                <th className="text-right py-2 font-display text-xs uppercase tracking-institutional">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((n) => (
-                <tr key={n.id} className="border-b border-rule-soft">
-                  <td className="py-2 pr-3 font-display text-amber-600 w-28">
-                    {new Date(n.publishDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
-                  </td>
-                  <td className="py-2 pr-3 text-ink">{n.title}</td>
-                  <td className="py-2 pr-3 text-slate-600 hidden md:table-cell">
-                    <span className="pill text-[10px]">{n.category}</span>
-                  </td>
-                  <td className="py-2 pr-3">
-                    <span className={'pill text-[10px] ' + (n.isActive ? 'pill-forest' : '')}>
-                      {n.isActive ? 'Active' : 'Archived'}
-                    </span>
-                  </td>
-                  <td className="py-2 text-right">
-                    <button onClick={() => toggleActive(n)} className="btn-link text-xs mr-4">
-                      {n.isActive ? 'Archive' : 'Publish'}
-                    </button>
-                    <button onClick={() => remove(n.id)} className="text-amber-700 hover:underline text-xs">
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2 className="font-display text-base md:text-lg text-ink mb-4">All notices ({items.length})</h2>
+        <AdminTable
+          getRowKey={(n) => n.id}
+          rows={items}
+          showRowIndex
+          emptyMessage="No notices published yet."
+          columns={[
+            {
+              key: 'date',
+              label: 'Date',
+              render: (n) => (
+                <span className="font-display text-amber-600">
+                  {new Date(n.publishDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                </span>
+              ),
+              cellClassName: 'font-display text-amber-600 w-32',
+              mobileHide: true,
+            },
+            {
+              key: 'title',
+              label: 'Title',
+              render: (n) => <span className="text-ink font-medium">{n.title}</span>,
+            },
+            {
+              key: 'category',
+              label: 'Category',
+              render: (n) => <span className="pill text-[10px]">{n.category}</span>,
+              mobileHide: true,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              render: (n) => (
+                <span className={'pill text-[10px] ' + (n.isActive ? 'pill-forest' : '')}>
+                  {n.isActive ? 'Active' : 'Archived'}
+                </span>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              headerClassName: 'text-right',
+              cellClassName: 'text-right',
+              render: (n) => (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    onClick={() => toggleActive(n)}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-forest-800 hover:underline"
+                  >
+                    {n.isActive ? 'Archive' : 'Publish'}
+                  </button>
+                  <button
+                    onClick={() => remove(n.id)}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-amber-700 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
     </div>
   );

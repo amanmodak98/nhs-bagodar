@@ -112,7 +112,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             <input
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              className="input-rule mt-1"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1"
               placeholder="e.g. Sri Rajesh Kumar Mahto"
             />
           </div>
@@ -123,7 +123,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             <input
               value={draft.nameHi ?? ''}
               onChange={(e) => setDraft({ ...draft, nameHi: e.target.value })}
-              className="input-rule mt-1 hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 hindi-body"
               placeholder="श्री राजेश कुमार महतो"
             />
           </div>
@@ -134,7 +134,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             <input
               value={draft.designation}
               onChange={(e) => setDraft({ ...draft, designation: e.target.value })}
-              className="input-rule mt-1"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1"
               placeholder="Principal"
             />
           </div>
@@ -145,7 +145,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             <input
               value={draft.designationHi ?? ''}
               onChange={(e) => setDraft({ ...draft, designationHi: e.target.value })}
-              className="input-rule mt-1 hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 hindi-body"
               placeholder="प्रधानाचार्य"
             />
           </div>
@@ -154,7 +154,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             <input
               value={draft.qualification ?? ''}
               onChange={(e) => setDraft({ ...draft, qualification: e.target.value })}
-              className="input-rule mt-1"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1"
               placeholder="e.g. M.A. (English), B.Ed."
             />
           </div>
@@ -166,7 +166,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               max="2099"
               value={draft.joinedYear ?? ''}
               onChange={(e) => setDraft({ ...draft, joinedYear: Number(e.target.value) || undefined })}
-              className="input-rule mt-1 font-mono"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 font-mono"
             />
           </div>
           <div className="md:col-span-2">
@@ -215,7 +215,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               value={draft.messageEn ?? ''}
               onChange={(e) => setDraft({ ...draft, messageEn: e.target.value })}
               rows={4}
-              className="input-rule mt-1 w-full"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full"
               placeholder="The principal's main quote."
             />
             <label className="block text-[10px] uppercase tracking-institutional text-slate-500 mt-3">Hindi · हिन्दी</label>
@@ -223,7 +223,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               value={draft.messageHi ?? ''}
               onChange={(e) => setDraft({ ...draft, messageHi: e.target.value })}
               rows={4}
-              className="input-rule mt-1 w-full hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full hindi-body"
               placeholder="मुख्य उद्धरण — हिन्दी में"
             />
           </fieldset>
@@ -237,14 +237,14 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               value={draft.quote2En ?? ''}
               onChange={(e) => setDraft({ ...draft, quote2En: e.target.value })}
               rows={3}
-              className="input-rule mt-1 w-full"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full"
             />
             <label className="block text-[10px] uppercase tracking-institutional text-slate-500 mt-3">Hindi · हिन्दी</label>
             <textarea
               value={draft.quote2Hi ?? ''}
               onChange={(e) => setDraft({ ...draft, quote2Hi: e.target.value })}
               rows={3}
-              className="input-rule mt-1 w-full hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full hindi-body"
             />
           </fieldset>
 
@@ -257,14 +257,14 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               value={draft.quote3En ?? ''}
               onChange={(e) => setDraft({ ...draft, quote3En: e.target.value })}
               rows={3}
-              className="input-rule mt-1 w-full"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full"
             />
             <label className="block text-[10px] uppercase tracking-institutional text-slate-500 mt-3">Hindi · हिन्दी</label>
             <textarea
               value={draft.quote3Hi ?? ''}
               onChange={(e) => setDraft({ ...draft, quote3Hi: e.target.value })}
               rows={3}
-              className="input-rule mt-1 w-full hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full hindi-body"
             />
           </fieldset>
         </div>

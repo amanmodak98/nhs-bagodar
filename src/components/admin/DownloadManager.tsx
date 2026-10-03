@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileUploader } from '@/components/admin/FileUploader';
+import { AdminInput, AdminSelect, AdminTextarea } from '@/components/admin/AdminField';
+import { AdminTable } from '@/components/admin/AdminTable';
 
 interface Download {
   id: number;
@@ -31,8 +33,11 @@ type SourceMode = 'upload' | 'url';
 
 function fmtDate(iso?: string) {
   if (!iso) return '—';
-  try { return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
-  catch { return iso; }
+  try {
+    return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
 }
 
 function fmtSize(bytes?: number | null) {
@@ -134,85 +139,85 @@ export function DownloadManager({ initial }: { initial: Download[] }) {
 
   return (
     <div className="space-y-10">
-      <section className="card-hair">
+      <section className="card-hair p-4 md:p-6">
         <header className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-          <h2 className="font-display text-lg text-ink">Publish a download</h2>
+          <h2 className="font-display text-base md:text-lg text-ink">Publish a download</h2>
           <span className="text-[10px] uppercase tracking-institutional text-amber-600 font-semibold">
             File source
           </span>
         </header>
 
-        {/* Source-mode toggle */}
-        <div className="flex items-center gap-1 border border-rule w-fit mb-5">
-          <button
-            type="button"
-            onClick={() => setMode('upload')}
-            className={
-              'px-4 py-2 text-[11px] font-semibold tracking-wide uppercase border ' +
-              (mode === 'upload'
-                ? 'bg-forest-800 text-sand-100 border-forest-800'
-                : 'border-transparent text-ink hover:bg-sand-50')
-            }
-          >
-            Upload to R2
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('url');
-              setDraft((d) => ({ ...d, fileUrl: '', r2Key: '', fileSize: 0 }));
-            }}
-            className={
-              'px-4 py-2 text-[11px] font-semibold tracking-wide uppercase border ' +
-              (mode === 'url'
-                ? 'bg-forest-800 text-sand-100 border-forest-800'
-                : 'border-transparent text-ink hover:bg-sand-50')
-            }
-          >
-            External URL
-          </button>
+        {/* Source-mode toggle — touch-friendly */}
+        <div
+          className="flex items-stretch border border-rule w-fit mb-5 overflow-hidden"
+          role="tablist"
+          aria-label="File source"
+        >
+          {(['upload', 'url'] as const).map((m) => {
+            const active = mode === m;
+            return (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setMode(m);
+                  if (m === 'url') setDraft((d) => ({ ...d, fileUrl: '', r2Key: '', fileSize: 0 }));
+                }}
+                className={
+                  'inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 text-xs font-semibold tracking-wide uppercase ' +
+                  (active
+                    ? 'bg-forest-800 text-sand-100'
+                    : 'text-ink hover:bg-sand-50')
+                }
+              >
+                {m === 'upload' ? 'Upload to R2' : 'External URL'}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">
-              Title (English) <span className="text-amber-700">*</span>
-            </label>
-            <input
-              value={draft.title}
-              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              className="input-rule mt-1"
-              placeholder="e.g. Admission Form 2026–27"
-            />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Title (Hindi) · शीर्षक</label>
-            <input
-              value={draft.titleHi}
-              onChange={(e) => setDraft({ ...draft, titleHi: e.target.value })}
-              className="input-rule mt-1"
-              placeholder="प्रवेश फॉर्म 2026–27"
-            />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Category</label>
-            <select
-              value={draft.category}
-              onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-              className="input-rule mt-1 bg-paper"
-            >
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">Description</label>
-            <input
-              value={draft.description}
-              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              className="input-rule mt-1"
-              placeholder="Short note shown on /downloads"
-            />
-          </div>
+          <AdminInput
+            id="dl-title-en"
+            label={
+              <>
+                Title (English){' '}
+                <span className="text-amber-700" aria-hidden>*</span>
+              </>
+            }
+            required
+            value={draft.title}
+            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            placeholder="e.g. Admission Form 2026–27"
+          />
+          <AdminInput
+            id="dl-title-hi"
+            label="Title (Hindi) · शीर्षक"
+            value={draft.titleHi}
+            onChange={(e) => setDraft({ ...draft, titleHi: e.target.value })}
+            placeholder="प्रवेश फॉर्म 2026–27"
+          />
+          <AdminSelect
+            id="dl-category"
+            label="Category"
+            value={draft.category}
+            onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminInput
+            id="dl-desc"
+            label="Description"
+            value={draft.description}
+            onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+            placeholder="Short note shown on /downloads"
+          />
 
           {/* File source — depends on mode */}
           <div className="md:col-span-2">
@@ -233,17 +238,27 @@ export function DownloadManager({ initial }: { initial: Download[] }) {
                   {draft.fileUrl && (
                     <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
                       <span className="inline-flex items-center gap-1.5 text-forest-800">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          aria-hidden
+                        >
                           <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         Uploaded to R2
                       </span>
-                      <span className="font-mono truncate max-w-[300px]" title={draft.fileUrl}>{draft.fileUrl}</span>
+                      <span className="font-mono truncate max-w-[200px] xs:max-w-[300px]" title={draft.fileUrl}>
+                        {draft.fileUrl}
+                      </span>
                       {draft.fileSize ? <span className="pill text-[10px]">{fmtSize(draft.fileSize)}</span> : null}
                       <button
                         type="button"
                         onClick={() => setDraft((d) => ({ ...d, fileUrl: '', r2Key: '', fileSize: 0 }))}
-                        className="text-amber-700 hover:underline"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 text-amber-700 hover:underline"
                       >
                         remove
                       </button>
@@ -256,20 +271,20 @@ export function DownloadManager({ initial }: { initial: Download[] }) {
                 </p>
               </>
             ) : (
-              <>
-                <label className="block text-xs uppercase tracking-institutional text-amber-600 font-semibold">
-                  External URL <span className="text-amber-700">*</span>
-                </label>
-                <input
-                  value={draft.fileUrl}
-                  onChange={(e) => setDraft({ ...draft, fileUrl: e.target.value })}
-                  className="input-rule mt-1 font-mono text-sm"
-                  placeholder="https://example.com/file.pdf"
-                />
-                <p className="text-[10px] text-slate-500 mt-1">
-                  Use this only if the file already lives on a CDN or another host.
-                </p>
-              </>
+              <AdminInput
+                id="dl-url"
+                label={
+                  <>
+                    External URL <span className="text-amber-700">*</span>
+                  </>
+                }
+                required
+                value={draft.fileUrl}
+                onChange={(e) => setDraft({ ...draft, fileUrl: e.target.value })}
+                placeholder="https://example.com/file.pdf"
+                className="font-mono"
+                hint="Use this only if the file already lives on a CDN or another host."
+              />
             )}
           </div>
         </div>
@@ -281,7 +296,11 @@ export function DownloadManager({ initial }: { initial: Download[] }) {
         )}
 
         <div className="mt-4 flex items-center gap-3">
-          <button onClick={create} disabled={!canSubmit} className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+          <button
+            onClick={create}
+            disabled={!canSubmit}
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             {saving ? 'Publishing…' : 'Publish download'}
           </button>
           {mode === 'upload' && !draft.fileUrl && (
@@ -291,52 +310,81 @@ export function DownloadManager({ initial }: { initial: Download[] }) {
       </section>
 
       <section>
-        <h2 className="font-display text-lg text-ink mb-4">All downloads ({items.length})</h2>
-        {items.length === 0 ? (
-          <p className="border border-rule p-8 text-center text-slate-500 italic font-display">
-            No downloads yet. Use the form above to publish the first one.
-          </p>
-        ) : (
-          <div className="border-y border-rule overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-ink">
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Updated</th>
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Title</th>
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden md:table-cell">Category</th>
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden lg:table-cell">Source</th>
-                  <th className="text-right py-2 font-display text-xs uppercase tracking-institutional">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((d) => {
-                  const isR2 = !!d.r2Key || (d.fileUrl || '').startsWith('/api/files/');
-                  return (
-                    <tr key={d.id} className="border-b border-rule-soft">
-                      <td className="py-2 pr-3 font-display text-amber-600 w-28">{fmtDate(d.updatedAt)}</td>
-                      <td className="py-2 pr-3 text-ink">
-                        <div>{d.title}</div>
-                        {d.titleHi && <div className="hindi-body text-xs text-slate-500 italic">{d.titleHi}</div>}
-                      </td>
-                      <td className="py-2 pr-3 text-slate-600 hidden md:table-cell">
-                        <span className="pill text-[10px]">{CATEGORIES.find((c) => c.id === d.category)?.label || d.category}</span>
-                      </td>
-                      <td className="py-2 pr-3 text-slate-500 hidden lg:table-cell">
-                        <span className={'pill text-[10px] ' + (isR2 ? 'pill-forest' : '')}>
-                          {isR2 ? 'R2' : 'URL'}{d.fileSize ? ` · ${fmtSize(d.fileSize)}` : ''}
-                        </span>
-                      </td>
-                      <td className="py-2 text-right">
-                        <a href={d.fileUrl} target="_blank" rel="noopener" className="btn-link text-xs mr-3">Open</a>
-                        <button onClick={() => remove(d.id)} className="text-amber-700 hover:underline text-xs">Delete</button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <h2 className="font-display text-base md:text-lg text-ink mb-4">All downloads ({items.length})</h2>
+        <AdminTable
+          getRowKey={(d) => d.id}
+          rows={items}
+          emptyMessage="No downloads yet. Use the form above to publish the first one."
+          columns={[
+            {
+              key: 'updated',
+              label: 'Updated',
+              render: (d) => (
+                <span className="font-display text-amber-600">{fmtDate(d.updatedAt)}</span>
+              ),
+              cellClassName: 'font-display text-amber-600 w-28',
+              mobileHide: true,
+            },
+            {
+              key: 'title',
+              label: 'Title',
+              render: (d) => (
+                <div>
+                  <div className="text-ink font-medium">{d.title}</div>
+                  {d.titleHi && <div className="hindi-body text-xs text-slate-500 italic">{d.titleHi}</div>}
+                </div>
+              ),
+            },
+            {
+              key: 'category',
+              label: 'Category',
+              render: (d) => (
+                <span className="pill text-[10px]">
+                  {CATEGORIES.find((c) => c.id === d.category)?.label || d.category}
+                </span>
+              ),
+              mobileHide: true,
+            },
+            {
+              key: 'source',
+              label: 'Source',
+              render: (d) => {
+                const isR2 = !!d.r2Key || (d.fileUrl || '').startsWith('/api/files/');
+                return (
+                  <span className={'pill text-[10px] ' + (isR2 ? 'pill-forest' : '')}>
+                    {isR2 ? 'R2' : 'URL'}
+                    {d.fileSize ? ` · ${fmtSize(d.fileSize)}` : ''}
+                  </span>
+                );
+              },
+              mobileHide: true,
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              headerClassName: 'text-right',
+              cellClassName: 'text-right',
+              render: (d) => (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <a
+                    href={d.fileUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-forest-800 hover:underline"
+                  >
+                    Open ↗
+                  </a>
+                  <button
+                    onClick={() => remove(d.id)}
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-3 text-xs text-amber-700 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
     </div>
   );

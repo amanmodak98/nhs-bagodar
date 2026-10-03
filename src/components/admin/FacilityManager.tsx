@@ -179,7 +179,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
             <input
               value={draft.id}
               onChange={(e) => setDraft({ ...draft, id: slugify(e.target.value) || e.target.value })}
-              className="input-rule mt-1 font-mono text-sm"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 font-mono text-sm"
               placeholder="smart-classroom"
               disabled={!!editingId}
             />
@@ -199,7 +199,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
               max={99}
               value={draft.orderIndex}
               onChange={(e) => setDraft({ ...draft, orderIndex: Number(e.target.value) || 0 })}
-              className="input-rule mt-1 font-mono"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 font-mono"
             />
           </div>
           <div>
@@ -209,7 +209,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
             <input
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              className="input-rule mt-1"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1"
               placeholder="Smart Digital Classrooms"
             />
           </div>
@@ -218,7 +218,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
             <input
               value={draft.nameHi ?? ''}
               onChange={(e) => setDraft({ ...draft, nameHi: e.target.value })}
-              className="input-rule mt-1 hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 hindi-body"
               placeholder="स्मार्ट डिजिटल कक्षाएँ"
             />
           </div>
@@ -230,7 +230,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               rows={4}
-              className="input-rule mt-1 w-full"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full"
               placeholder="Each classroom equipped with …"
             />
           </div>
@@ -242,7 +242,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
               value={draft.descriptionHi ?? ''}
               onChange={(e) => setDraft({ ...draft, descriptionHi: e.target.value })}
               rows={4}
-              className="input-rule mt-1 w-full hindi-body"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 w-full hindi-body"
             />
           </div>
           <div>
@@ -250,7 +250,7 @@ export function FacilityManager({ initial }: { initial: Facility[] }) {
             <input
               value={draft.established ?? ''}
               onChange={(e) => setDraft({ ...draft, established: e.target.value })}
-              className="input-rule mt-1 font-mono"
+              className="input-rule min-h-[44px] md:min-h-0 w-full text-base md:text-sm mt-1 py-2.5 md:py-1 font-mono"
               placeholder="2022"
             />
           </div>
