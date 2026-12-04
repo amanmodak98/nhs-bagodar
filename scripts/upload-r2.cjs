@@ -1,69 +1,49 @@
 #!/usr/bin/env node
-/**
- * Upload all SEO-named images from /public/images/ to the Cloudflare R2
- * bucket `nhs-bagodar-files` under the `images/` prefix. Idempotent — only
- * uploads files that don't already exist or whose local mtime is newer.
- */
-
-const { execSync } = require("node:child_process");
+// Migrate the bundled photographs to R2 and register them in the gallery.
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
-const IMG_DIR = path.join(__dirname, "..", "public", "images");
-const BUCKET = "nhs-bagodar-files";
-const PREFIX = "images";
+const root = path.join(__dirname, "..");
+const imageDir = path.join(root, "public", "images");
+const types = { ".jpeg": "image/jpeg", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+const files = fs.readdirSync(imageDir).filter(file => types[path.extname(file).toLowerCase()]).sort();
+const target = process.argv.includes("--local") ? "--local" : "--remote";
 
-if (!fs.existsSync(IMG_DIR)) {
-  console.error(`Image dir not found: ${IMG_DIR}`);
-  process.exit(1);
+function wrangler(...args) {
+  execFileSync("npx", ["--no-install", "wrangler", ...args, target], { cwd: root, stdio: "inherit" });
 }
 
-const files = fs
-  .readdirSync(IMG_DIR)
-  .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
-  .sort();
+function category(stem) {
+  if (stem.startsWith("annual-function-")) return "annual-function";
+  if (stem.startsWith("independence-day-")) return "independence-day";
+  if (stem.startsWith("flag-hoisting-")) return "flag-ceremony";
+  if (stem.startsWith("chief-guest-")) return "leadership";
+  return "life-at-nhs";
+}
 
-console.log(`Uploading ${files.length} images to R2 bucket ${BUCKET}/${PREFIX}/ ...\n`);
-
-let uploaded = 0, skipped = 0, failed = 0;
-const startTime = Date.now();
-
+const literal = value => "'" + value.replaceAll("'", "''") + "'";
+const statements = [];
 for (const file of files) {
-  const key = `${PREFIX}/${file}`;
-  const localPath = path.join(IMG_DIR, file);
-  const localSize = fs.statSync(localPath).size;
-
-  try {
-    const stdout = execSync(
-      `npx wrangler r2 object put "${BUCKET}/${key}" --file "${localPath}" --remote 2>&1`,
-      { encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] },
-    );
-    if (stdout.includes("Upload complete") || stdout.includes("Successfully")) {
-      uploaded++;
-      console.log(`  ✓ ${key} (${formatBytes(localSize)})`);
-    } else {
-      skipped++;
-      console.log(`  = ${key} (already up-to-date)`);
-    }
-  } catch (err) {
-    // The wrangler CLI exits non-zero even on success sometimes — inspect stderr
-    const msg = String(err.message || err);
-    if (msg.includes("Upload complete") || msg.includes("Successfully")) {
-      uploaded++;
-      console.log(`  ✓ ${key} (${formatBytes(localSize)})`);
-    } else {
-      failed++;
-      console.log(`  ✗ ${key}: ${msg.slice(0, 200)}`);
-    }
-  }
+  const key = "images/" + file;
+  const ext = path.extname(file);
+  const stem = path.basename(file, ext);
+  wrangler("r2", "object", "put", "nhs-bagodar-files/" + key,
+    "--file", path.join(imageDir, file), "--content-type", types[ext.toLowerCase()]);
+  statements.push(
+    `INSERT INTO gallery_images (stem, r2_key, category) VALUES (${literal(stem)}, ${literal(key)}, ${literal(category(stem))})`,
+    "ON CONFLICT(stem) DO UPDATE SET r2_key = excluded.r2_key WHERE gallery_images.r2_key IS NULL;",
+  );
 }
 
-const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-console.log("");
-console.log(`Done. uploaded=${uploaded} skipped=${skipped} failed=${failed} in ${elapsed}s`);
-
-function formatBytes(n) {
-  if (n < 1024) return `${n}B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)}KB`;
-  return `${(n / 1024 / 1024).toFixed(2)}MB`;
+if (statements.length) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nhs-gallery-"));
+  try {
+    const sql = path.join(dir, "gallery.sql");
+    fs.writeFileSync(sql, statements.join("\n"));
+    wrangler("d1", "execute", "nhs-bagodar-db", "--file", sql);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }

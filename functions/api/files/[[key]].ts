@@ -1,6 +1,6 @@
-// /api/files/:key — single-segment key proxy to R2 bucket
-// Note: Pages Functions only allow alphanumeric + underscore in param names.
-// We store files with flat keys (no slashes) so a single [key] segment works.
+// /api/files/[[key]] — public proxy to R2 bucket
+//   Returns the object body with the right content-type.
+//   This lets the site serve R2 files without needing public bucket access.
 
 interface Env {
   FILES: R2Bucket;
@@ -8,11 +8,12 @@ interface Env {
 
 export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
   if (!env.FILES) return new Response("R2 not bound", { status: 503 });
-  const key = String((params as any).key || "");
-  if (!key) return new Response("Missing key", { status: 400 });
+  const key = (params as any).key;
+  const keyStr = Array.isArray(key) ? key.join("/") : String(key || "");
+  if (!keyStr) return new Response("Missing key", { status: 400 });
 
   try {
-    const obj = await env.FILES.get(key);
+    const obj = await env.FILES.get(keyStr);
     if (!obj) return new Response("Not found", { status: 404 });
     const headers = new Headers();
     if (obj.httpMetadata?.contentType) {

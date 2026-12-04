@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { FileUploader } from '@/components/admin/FileUploader';
 
 const CATEGORIES = [
   { id: 'independence-day', label: 'Independence Day', labelHi: 'स्वतंत्रता दिवस' },
@@ -20,8 +21,6 @@ export interface GalleryRow {
   captionHi?: string | null;
   isPublished: boolean;
   orderIndex: number;
-  source?: 'fs' | 'r2';
-  isNew?: boolean;
   id?: number;
 }
 
@@ -32,21 +31,18 @@ function categoryLabel(id: string) {
 export function GalleryManager() {
   const router = useRouter();
   const [items, setItems] = useState<GalleryRow[] | null>(null);
-  const [filesystemCount, setFilesystemCount] = useState<number>(0);
   const [filter, setFilter] = useState<CategoryId | 'all'>('all');
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   async function load() {
     setMessage(null);
     try {
-      const r = await fetch('/api/admin/gallery', { credentials: 'include' });
+      const r = await fetch('/api/admin/gallery', { credentials: 'include', cache: 'no-store' });
       if (!r.ok) throw new Error(`Load failed (${r.status})`);
       const d = await r.json();
       setItems(d.items ?? []);
-      setFilesystemCount((d.filesystemStems ?? []).length);
     } catch (e: any) {
       setMessage({ kind: 'err', text: e?.message ?? 'Failed to load gallery.' });
     }
@@ -57,10 +53,8 @@ export function GalleryManager() {
   }, []);
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: (items ?? []).length, fs: 0, r2: 0 };
+    const c: Record<string, number> = { all: (items ?? []).length };
     for (const it of items ?? []) {
-      if (it.source === 'fs') c.fs++;
-      else if (it.source === 'r2') c.r2++;
       c[it.category] = (c[it.category] ?? 0) + 1;
     }
     return c;
@@ -103,7 +97,7 @@ export function GalleryManager() {
       const data = await r.json().catch(() => ({} as any));
       if (!r.ok) throw new Error(data.error || `Save failed (${r.status})`);
       setItems((p) =>
-        (p ?? []).map((x) => (x.stem === next.stem ? { ...next, isNew: false, source: next.r2Key ? 'r2' : x.source } : x)),
+        (p ?? []).map((x) => (x.stem === next.stem ? next : x)),
       );
       router.refresh();
     } catch (e: any) {
@@ -132,64 +126,8 @@ export function GalleryManager() {
     }
   }
 
-  async function importFs() {
-    if (!confirm(`Seed D1 rows for every filesystem stem that's missing? This will create ~${filesystemCount} rows.`)) return;
-    setImporting(true);
-    setMessage(null);
-    try {
-      const r = await fetch('/api/admin/gallery', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ action: 'import-fs' }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.error || `Import failed (${r.status})`);
-      setMessage({ kind: 'ok', text: `Imported ${data.inserted} of ${data.scanned} filesystem stems.` });
-      await load();
-    } catch (e: any) {
-      setMessage({ kind: 'err', text: e?.message ?? 'Import failed.' });
-    } finally {
-      setImporting(false);
-    }
-  }
-
-  function newR2Row() {
-    const key = window.prompt(
-      'Paste the R2 key for the uploaded image (e.g. annual_function_1719000000-photo.jpg). It will be set as the row stem.',
-    );
-    if (!key) return;
-    const stem = `r2:${key}`;
-    const r2Key = key;
-    setItems((p) => [
-      ...(p ?? []),
-      {
-        stem,
-        r2Key,
-        category: 'life-at-nhs',
-        caption: '',
-        captionHi: '',
-        isPublished: true,
-        orderIndex: 0,
-        source: 'r2',
-      },
-    ]);
-    // Auto-save the empty row so it appears with a real id.
-    patch(
-      {
-        stem,
-        r2Key,
-        category: 'life-at-nhs',
-        caption: '',
-        captionHi: '',
-        isPublished: true,
-        orderIndex: 0,
-      } as GalleryRow,
-      {},
-    );
-  }
-
   if (items === null) {
+    if (message) return <p role="alert">{message.text} <button onClick={load}>Retry</button></p>;
     return <p className="text-sm text-slate-500 italic font-display">Loading gallery…</p>;
   }
 
@@ -200,19 +138,19 @@ export function GalleryManager() {
           <div>
             <h2 className="font-display text-lg text-ink">Gallery</h2>
             <p className="text-xs text-slate-500 mt-1">
-              Edit caption, category, order, or visibility for every image. Filesystem images (served
-              from <code className="font-mono">/images/&lt;stem&gt;.jpeg</code>) are listed automatically;
-              admin-uploaded images live in R2 with <code className="font-mono">r2:&lt;key&gt;</code> stems.
+              Upload a photograph to publish it in the gallery. You can edit its caption, category, order and visibility below.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={importFs} disabled={importing} className="btn-secondary text-xs">
-              {importing ? 'Importing…' : `Seed filesystem stems (${filesystemCount})`}
-            </button>
-            <button type="button" onClick={newR2Row} className="btn-secondary text-xs">
-              + Add R2 image
-            </button>
-          </div>
+          <FileUploader
+            folder="gallery"
+            accept="image/jpeg,image/png,image/webp"
+            label="+ Upload image"
+            onUploaded={async () => {
+              setFilter('all');
+              setSearch('');
+              await load();
+            }}
+          />
         </header>
 
         <div className="flex items-center gap-2 flex-wrap mb-3 text-xs">
@@ -221,7 +159,7 @@ export function GalleryManager() {
             placeholder="Search stems + captions…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-rule flex-1 min-w-[200px] max-w-sm py-2 text-sm bg-paper"
+            className="input-rule flex-1 min-w-0 basis-full sm:basis-auto max-w-sm py-2 text-sm bg-paper"
           />
           {(['all', ...CATEGORIES.map((c) => c.id)] as const).map((id) => (
             <button
@@ -240,9 +178,6 @@ export function GalleryManager() {
               </span>
             </button>
           ))}
-          <span className="ml-auto text-[10px] uppercase tracking-institutional text-slate-500">
-            {counts.fs} fs · {counts.r2} r2
-          </span>
         </div>
 
         {message && (
@@ -264,14 +199,14 @@ export function GalleryManager() {
             No images match the current filter.
           </p>
         ) : (
-          <div className="border-y border-rule overflow-x-auto">
+          <div className="admin-gallery border-rule md:border-y md:overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ink">
                   <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional w-24">Preview</th>
                   <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Caption</th>
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden md:table-cell w-44">Category</th>
-                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional hidden lg:table-cell w-20">Order</th>
+                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional w-44">Category</th>
+                  <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional w-20">Order</th>
                   <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional w-20">Visible</th>
                   <th className="text-left py-2 pr-3 font-display text-xs uppercase tracking-institutional">Stem</th>
                   <th className="text-right py-2 font-display text-xs uppercase tracking-institutional">Actions</th>
@@ -297,7 +232,8 @@ export function GalleryManager() {
                         />
                       </td>
                       <td className="py-2 pr-3">
-                        <input
+                        <span className="gallery-field-label">Captions</span>
+                        <input aria-label="English caption"
                           value={row.caption}
                           onChange={(e) =>
                             setItems((p) => (p ?? []).map((x) => (x.stem === row.stem ? { ...x, caption: e.target.value } : x)))
@@ -308,6 +244,7 @@ export function GalleryManager() {
                           disabled={saving}
                         />
                         <input
+                          aria-label="Hindi caption"
                           value={row.captionHi ?? ''}
                           onChange={(e) =>
                             setItems((p) =>
@@ -320,8 +257,9 @@ export function GalleryManager() {
                           disabled={saving}
                         />
                       </td>
-                      <td className="py-2 pr-3 hidden md:table-cell">
-                        <select
+                      <td className="py-2 pr-3">
+                        <span className="gallery-field-label">Category</span>
+                        <select aria-label="Category"
                           value={row.category}
                           onChange={(e) => patch(row, { category: e.target.value })}
                           className="input-rule bg-paper text-sm"
@@ -334,8 +272,9 @@ export function GalleryManager() {
                           ))}
                         </select>
                       </td>
-                      <td className="py-2 pr-3 hidden lg:table-cell">
-                        <input
+                      <td className="py-2 pr-3">
+                        <span className="gallery-field-label">Display order</span>
+                        <input aria-label="Display order"
                           type="number"
                           value={row.orderIndex}
                           onChange={(e) =>
@@ -358,18 +297,15 @@ export function GalleryManager() {
                             onChange={(e) => patch(row, { isPublished: e.target.checked })}
                             disabled={saving}
                           />
-                          {row.isPublished ? 'on' : 'off'}
+                          <span className="md:hidden">Published</span><span className="hidden md:inline">{row.isPublished ? 'on' : 'off'}</span>
                         </label>
                       </td>
                       <td className="py-2 pr-3">
                         <span className="font-mono text-[10px] text-slate-600 break-all max-w-[200px] inline-block">
                           {row.stem}
                         </span>
-                        {row.source === 'r2' && (
+                        {row.r2Key && (
                           <span className="ml-2 pill text-[10px] pill-amber">R2</span>
-                        )}
-                        {row.isNew && (
-                          <span className="ml-2 pill text-[10px]">unsaved</span>
                         )}
                       </td>
                       <td className="py-2 text-right">

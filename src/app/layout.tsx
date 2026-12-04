@@ -245,12 +245,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col bg-paper text-ink">
         {/* Global JSON-LD: EducationalOrganization + WebSite + LocalBusiness */}
         <SchoolJsonLd />
-        <Marquee items={ANNOUNCEMENTS} />
-        <ShlokaMarquee />
-        <TopBar />
-        <NavBar />
+        <div className="public-site-chrome contents">
+          <Marquee items={ANNOUNCEMENTS} />
+          <ShlokaMarquee />
+          <TopBar />
+          <NavBar />
+        </div>
         <main className="flex-1" id="main-content">{children}</main>
-        <Footer />
+        <div className="public-site-chrome contents"><Footer /></div>
       </body>
     </html>
   );

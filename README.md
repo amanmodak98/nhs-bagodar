@@ -139,6 +139,10 @@ npx wrangler d1 execute nhs-bagodar-db --file=./d1/schema.sql --remote
 # 4. Create the R2 bucket
 npx wrangler r2 bucket create nhs-bagodar-files
 
+# Optional one-time migration: upload bundled photos and register them in the remote gallery.
+# Existing gallery rows retain their captions, ordering and publication settings.
+node scripts/upload-r2.cjs
+
 # 5. Set admin secrets
 npx wrangler pages secret put ADMIN_USERNAME
 npx wrangler pages secret put ADMIN_PASSWORD

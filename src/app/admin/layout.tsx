@@ -11,9 +11,8 @@ export const viewport: Viewport = {
   themeColor: '#1b4332',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <div className="admin-panel">{children}</div>;
 }

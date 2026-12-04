@@ -32,7 +32,7 @@ export default function GalleryPage() {
                 विद्यालय प्रांगण की तस्वीरें
               </p>
               <p className="mt-4 text-slate-700 max-w-reading">
-                Every photograph on this site, in one place. Filter by event, search by keyword,
+                Browse photographs published by the school. Filter by event, search by keyword,
                 click any frame to enlarge. Captions and visibility are managed by the admin team.
               </p>
             </div>
@@ -40,7 +40,7 @@ export default function GalleryPage() {
         </div>
       </header>
 
-      <GalleryClient totalLabel={`the gallery`} />
+      <GalleryClient />
     </>
   );
 }

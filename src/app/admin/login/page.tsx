@@ -21,12 +21,12 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#f6f1e7' }}>
-      <div className="flex-1 flex items-center justify-center px-6 py-10">
+      <div className="flex-1 flex items-center justify-center px-4 py-6 sm:px-6 sm:py-10">
         <div className="w-full max-w-md">
           <Link href="/" className="block text-center mb-6 text-sm text-slate-500 hover:text-forest-800">
             ← Back to site
           </Link>
-          <div className="bg-paper border border-rule p-8" style={{ backgroundColor: '#fcfbf7', opacity: 1 }}>
+          <div className="bg-paper border border-rule p-5 sm:p-8" style={{ backgroundColor: '#fcfbf7', opacity: 1 }}>
             <div className="text-center">
               <div className="flex justify-center mb-4">
                 <div className="w-24 h-24"><Logo size="mark" framed priority /></div>

@@ -12,6 +12,7 @@ import { HeroCarousel } from '@/components/site/HeroCarousel';
 import { CountUp } from '@/components/site/CountUp';
 import { TestimonialCarousel } from '@/components/site/TestimonialCarousel';
 import { Reveal } from '@/components/site/Reveal';
+import { CampusGallery } from '@/components/site/CampusGallery';
 import { FacultySpotlight } from '@/components/site/FacultySpotlight';
 import { PrincipalSpotlight } from '@/components/site/PrincipalSpotlight';
 import { StructuredData } from '@/lib/structured-data';
@@ -31,7 +32,6 @@ export const metadata = buildMetadata({
 
 export default async function HomePage() {
   const notices = await listActiveNotices();
-  const lifeAtNhs = getImagesForSection('life-at-nhs').slice(0, 8);
   const annualImages = getImagesForSection('annual-function').slice(0, 6);
 
   return (
@@ -314,36 +314,7 @@ export default async function HomePage() {
               Open the full album →
             </Link>
           </div>
-          <div className="grid grid-cols-12 gap-3 md:gap-4">
-            <div className="col-span-12 md:col-span-7">
-              <Photo
-                src={imgUrl(lifeAtNhs[0])}
-                alt="Wide photograph of school students at a campus event, captured during an Independence Day rally"
-                ratio="3/2"
-                priority
-              />
-            </div>
-            <div className="col-span-12 md:col-span-5 grid grid-cols-2 gap-3 md:gap-4">
-              {lifeAtNhs.slice(1, 5).map((stem, i) => (
-                <Photo
-                  key={stem}
-                  src={imgUrl(stem)}
-                  alt={`School life photograph ${i + 2}: campus scene from the National High School grounds`}
-                  ratio="square"
-                />
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-            {lifeAtNhs.slice(4, 8).map((stem, i) => (
-              <Photo
-                key={stem}
-                src={imgUrl(stem)}
-                alt={`School life photograph ${i + 5}: scene from the National High School grounds`}
-                ratio="4/5"
-              />
-            ))}
-          </div>
+          <CampusGallery />
         </div>
       </section>
 

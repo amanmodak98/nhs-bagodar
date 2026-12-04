@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { usePublishedGallery, srcFor, type GalleryImage } from '@/lib/usePublishedGallery';
 
 const CATEGORIES = [
   { id: 'independence-day', label: 'Independence Day', labelHi: 'स्वतंत्रता दिवस' },
@@ -11,21 +12,6 @@ const CATEGORIES = [
   { id: 'life-at-nhs', label: 'Life at NHS', labelHi: 'जीवन' },
 ] as const;
 type CategoryId = (typeof CATEGORIES)[number]['id'];
-
-export interface GalleryImage {
-  stem: string;
-  r2Key?: string | null;
-  category: CategoryId;
-  caption: string;
-  captionHi?: string | null;
-  isPublished: boolean;
-  orderIndex: number;
-}
-
-function srcFor(img: GalleryImage) {
-  if (img.r2Key) return `/api/files/${img.r2Key}`;
-  return `/images/${img.stem}.jpeg`;
-}
 
 function categoryLabel(id: CategoryId) {
   return CATEGORIES.find((c) => c.id === id)?.label ?? id;
@@ -46,28 +32,11 @@ function altFor(img: GalleryImage): string {
   return img.caption?.trim() ? img.caption : stemToAlt(img.stem, img.category);
 }
 
-export function GalleryClient({ totalLabel }: { totalLabel: string }) {
-  const [images, setImages] = useState<GalleryImage[] | null>(null);
+export function GalleryClient() {
+  const { images, loadFailed } = usePublishedGallery();
   const [active, setActive] = useState<CategoryId | 'all'>('all');
   const [search, setSearch] = useState('');
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/gallery')
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then((d) => {
-        if (cancelled) return;
-        const list: GalleryImage[] = (d?.items ?? []).filter((x: GalleryImage) => x.isPublished);
-        setImages(list);
-      })
-      .catch(() => {
-        if (!cancelled) setImages([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const [openStem, setOpenStem] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: 0 };
@@ -95,15 +64,17 @@ export function GalleryClient({ totalLabel }: { totalLabel: string }) {
   }, [images, active, search]);
 
   /* ----------------------------- Lightbox -------------------------------- */
-  const closeLightbox = useCallback(() => setLightboxIdx(null), []);
-  const nextLightbox = useCallback(
-    () => setLightboxIdx((i) => (i === null ? null : (i + 1) % filtered.length)),
-    [filtered.length],
-  );
-  const prevLightbox = useCallback(
-    () => setLightboxIdx((i) => (i === null ? null : (i - 1 + filtered.length) % filtered.length)),
-    [filtered.length],
-  );
+  const index = openStem === null ? -1 : filtered.findIndex(image => image.stem === openStem);
+  const lightboxIdx = index < 0 ? null : index;
+  const closeLightbox = useCallback(() => setOpenStem(null), []);
+  const stepLightbox = useCallback((step: number) => {
+    setOpenStem(current => {
+      const i = filtered.findIndex(image => image.stem === current);
+      return i < 0 ? null : filtered[(i + step + filtered.length) % filtered.length].stem;
+    });
+  }, [filtered]);
+  const nextLightbox = useCallback(() => stepLightbox(1), [stepLightbox]);
+  const prevLightbox = useCallback(() => stepLightbox(-1), [stepLightbox]);
 
   // Lightbox keyboard nav
   useEffect(() => {
@@ -177,6 +148,8 @@ export function GalleryClient({ totalLabel }: { totalLabel: string }) {
     };
   }, [lightboxIdx]);
 
+  if (loadFailed && images === null) return <p role="alert" className="py-12 text-center">Photographs could not be loaded. Please reload the page to try again.</p>;
+
   if (images === null) {
     return <p className="text-sm text-slate-500 italic font-display py-12 text-center">Loading photographs…</p>;
   }
@@ -242,7 +215,7 @@ export function GalleryClient({ totalLabel }: { totalLabel: string }) {
       <div className="max-w-edition mx-auto px-6 py-10">
         <p className="text-sm text-slate-600 mb-6">
           Showing <strong className="text-ink">{filtered.length}</strong> of{' '}
-          <strong className="text-ink">{totalLabel}</strong>
+          <strong className="text-ink">{images.length}</strong>
           {active !== 'all' && (
             <>
               {' '}in <strong className="text-ink">{categoryLabel(active)}</strong>
@@ -259,11 +232,11 @@ export function GalleryClient({ totalLabel }: { totalLabel: string }) {
           <p className="py-20 text-center text-slate-500 font-display italic">No photographs match the current filter.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-            {filtered.map((img, i) => (
+            {filtered.map((img) => (
               <button
                 key={img.stem}
                 type="button"
-                onClick={() => setLightboxIdx(i)}
+                onClick={() => setOpenStem(img.stem)}
                 className="group relative aspect-square overflow-hidden bg-sand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                 aria-label={`Open photograph: ${altFor(img)}`}
               >

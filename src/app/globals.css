@@ -481,3 +481,39 @@ h1, h2, h3 {
   top: 8px;
   left: 8px;
 }
+.gallery-field-label { display: none; }
+
+@media (max-width: 1023px) {
+  body:has(.admin-panel) .public-site-chrome { display: none; }
+}
+
+@media (max-width: 767px) {
+  .admin-panel .card-hair { padding: 1rem; min-width: 0; }
+  .admin-panel .input-rule { min-width: 0; min-height: 44px; font-size: 1rem; }
+  .admin-panel button { min-height: 44px; }
+  .admin-panel fieldset { min-inline-size: 0; }
+  .admin-gallery table, .admin-gallery tbody { display: block; }
+  .admin-gallery thead { display: none; }
+  .admin-gallery tr {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(4rem, auto);
+    grid-template-areas: "photo stem stem" "caption caption caption" "category category order" "visible visible actions";
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+  .admin-gallery td { display: block; min-width: 0; padding: 0; width: auto; }
+  .admin-gallery td:nth-child(1) { grid-area: photo; }
+  .admin-gallery td:nth-child(2) { grid-area: caption; }
+  .admin-gallery td:nth-child(3) { grid-area: category; }
+  .admin-gallery td:nth-child(4) { grid-area: order; }
+  .admin-gallery td:nth-child(5) { grid-area: visible; }
+  .admin-gallery td:nth-child(6) { grid-area: stem; }
+  .admin-gallery td:nth-child(7) { grid-area: actions; }
+  .admin-gallery img { width: 4rem; height: 4rem; }
+  .admin-gallery label { min-height: 44px; }
+  .admin-gallery input[type=checkbox] { width: 1.125rem; height: 1.125rem; }
+  .gallery-field-label { display: block; margin-bottom: .125rem; font-size: .75rem; font-weight: 600; }
+}

@@ -179,7 +179,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
                 onUploaded={(info) => setDraft((d) => ({ ...d, photoUrl: info.url }))}
               />
               {draft.photoUrl ? (
-                <div className="flex items-center gap-2 text-xs text-slate-600">
+                <div className="flex min-w-0 max-w-full items-center gap-2 text-xs text-slate-600">
                   <span className="font-mono truncate max-w-[280px]" title={draft.photoUrl}>{draft.photoUrl}</span>
                   <button
                     type="button"
@@ -277,8 +277,8 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
             Reload from server
           </button>
         </header>
-        <div className="grid grid-cols-12 gap-6">
-          <aside className="col-span-12 md:col-span-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <aside className="min-w-0 md:col-span-4">
             {draft.photoUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
@@ -292,7 +292,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
               </div>
             )}
           </aside>
-          <div className="col-span-12 md:col-span-8">
+          <div className="min-w-0 md:col-span-8">
             <div className="eyebrow">From the principal</div>
             <h3 className="font-display text-3xl text-ink mt-3">{draft.name || '—'}</h3>
             {draft.nameHi ? <p className="hindi-sub text-base text-slate-600 mt-1">{draft.nameHi}</p> : null}
@@ -323,7 +323,7 @@ export function PrincipalManager({ initial }: { initial: Partial<Principal> | nu
         </div>
       )}
 
-      <div className="sticky bottom-0 bg-paper -mx-6 px-6 py-3 border-t border-rule flex items-center gap-3">
+      <div className="sticky bottom-0 bg-paper -mx-4 px-4 sm:-mx-6 sm:px-6 py-3 border-t border-rule flex items-center gap-3">
         <button
           onClick={save}
           disabled={!canSubmit || !dirty}

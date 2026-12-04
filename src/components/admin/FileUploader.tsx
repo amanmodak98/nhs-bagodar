@@ -49,7 +49,7 @@ export function FileUploader({ folder = 'uploads', onUploaded, label = 'Choose f
         throw new Error(data.error || `Upload failed (${r.status})`);
       }
       const data = await r.json();
-      onUploaded({
+      await onUploaded({
         url: data.url,
         key: data.key,
         size: data.size,

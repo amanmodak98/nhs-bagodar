@@ -1,27 +1,18 @@
+import { isAdminSession } from "../../lib/admin-session";
+
 // /api/admin/upload — accepts JSON { filename, contentType, base64, folder? }
 //   → stores in R2 bucket nhs-bagodar-files, returns { url, key, size }
 
 interface Env {
   FILES: R2Bucket;
+  DB: D1Database;
+  ADMIN_SESSION_SECRET?: string;
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  // Auth check via cookie
-  const cookie = request.headers.get("Cookie") || "";
-  const m = cookie.match(/nhs_admin_session=([^;]+)/);
-  if (!m) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  const token = m[1];
-  const [payload, sig] = token.split(".");
-  if (!payload || !sig) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  try {
-    const data = JSON.parse(atob(payload));
-    if (!data.username || !data.exp || Date.now() > data.exp) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  } catch {
+  if (!(await isAdminSession(request, env.ADMIN_SESSION_SECRET))) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-
   if (!env.FILES) return Response.json({ error: "R2 not bound" }, { status: 503 });
 
   let body: any;
@@ -39,6 +30,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return Response.json({ error: "filename and base64 are required" }, { status: 400 });
   }
 
+  const galleryUpload = folder === "gallery";
+  if (galleryUpload && !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+    return Response.json({ error: "Choose a JPEG, PNG or WebP image" }, { status: 400 });
+  }
+  if (galleryUpload && !env.DB) return Response.json({ error: "DB not bound" }, { status: 503 });
+
   // Decode base64 → ArrayBuffer
   let bytes: ArrayBuffer;
   try {
@@ -53,13 +50,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return Response.json({ error: "Invalid base64" }, { status: 400 });
   }
 
-  // Build a unique key — flat (no slashes) because Pages Functions single-segment [key] routing
-  // replaces / with _ to keep the file addressable
-  const ts = Date.now();
   const safe = filename.replace(/[^a-zA-Z0-9._-]/g, "_");
-  // Encode any folder prefix into the key itself
-  const folderPrefix = folder ? folder.replace(/[^a-zA-Z0-9_-]/g, "_") + "_" : "";
-  const key = `${folderPrefix}${ts}-${safe}`;
+  const folderPrefix = folder.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const key = `${folderPrefix}/${crypto.randomUUID()}-${safe}`;
 
   try {
     await env.FILES.put(key, bytes, {
@@ -69,12 +62,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return Response.json({ error: "Upload failed: " + String(e?.message || e) }, { status: 500 });
   }
 
-  // Public URL — works once the bucket has public access enabled
-  // For now, return the key so the admin form can show "uploaded" state
+  if (galleryUpload) {
+    try {
+      await env.DB.prepare(
+        "INSERT INTO gallery_images (stem, r2_key, category, caption, is_published) VALUES (?, ?, 'life-at-nhs', ?, 1)"
+      ).bind(`r2:${key}`, key, filename.replace(/\.[^.]+$/, "")).run();
+    } catch {
+      await env.FILES.delete(key);
+      return Response.json({ error: "Could not save the gallery entry" }, { status: 500 });
+    }
+  }
+
   return Response.json({
     ok: true,
     key,
-    url: `/api/files/${key}`,  // served by our proxy Function below
+    url: `/api/files/${key.split("/").map(encodeURIComponent).join("/")}`,
     size: bytes.byteLength,
     contentType,
   });

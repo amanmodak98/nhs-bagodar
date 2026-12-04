@@ -63,8 +63,6 @@ CREATE INDEX IF NOT EXISTS idx_gallery_category ON gallery_images(category, orde
 -- Principal singleton — id is locked to 1.
 -- Managed exclusively via /admin/principal; not hardcoded anywhere in the app.
 CREATE TABLE IF NOT EXISTS principal (
--- Managed exclusively via /admin/principal; not hardcoded anywhere in the app.
-CREATE TABLE IF NOT EXISTS principal (
   id              INTEGER PRIMARY KEY CHECK (id = 1),
   name            TEXT NOT NULL,
   name_hi         TEXT,
